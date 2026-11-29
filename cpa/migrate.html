@@ -36,10 +36,12 @@ ul{font-size:13px;line-height:1.6;padding-left:20px}
 var SOURCES={'https://jkm-cpa.pages.dev':'https://jkm-finance.github.io'};
 var OLD_ORIGIN=SOURCES[location.origin]||'https://rlee1829.github.io';
 var OLD_HOST=OLD_ORIGIN.replace(/^https?:\/\//,'');
-var DASH='CPA_2026_Audit_Dashboard.html';
-var DATA_BASES=['cpa2026v2','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_ts','cpa_gen_prep'];
-var LIST_KEYS={'cpa2026_hotels':1,'cpa2026_hotels__full':1,'cpa2026_hotels__focused':1};
-var MAP_KEYS={'cpa2026_hidden_hotels':1,'cpa_legacy_merged':1};
+var DASH='CPA_2027_Audit_Dashboard.html';
+var DATA_BASES=['cpa2026v2','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_ts','cpa_gen_prep',
+  'cpa2027','cpa2027_prep','cpa2027_prep_types','cpa2027_prep_remarks','cpa2027_ts','cpa2027_gen_prep'];
+var BASES26=DATA_BASES.slice(0,6);
+var LIST_KEYS={'cpa2026_hotels':1,'cpa2026_hotels__full':1,'cpa2026_hotels__focused':1,'cpa2027_hotels__full':1,'cpa2027_hotels__focused':1};
+var MAP_KEYS={'cpa2026_hidden_hotels':1,'cpa2027_hidden_hotels':1,'cpa_legacy_merged':1};
 var T={
  ko:{title:'CPA 2026 대시보드 — 데이터 받기',wait:'예전 주소에서 데이터를 기다리는 중입니다…',
   noOpener:'이 화면은 예전 주소({h})의 「새 주소로 데이터 옮기기」 버튼으로 열립니다. 이동 파일을 저장해 두었다면 아래에서 불러오세요.',
@@ -95,10 +97,10 @@ function hotelName(k,raw){
   var p=parseDataKey(k);if(!p)return '';
   var n='';try{var hn=(JSON.parse(raw).hotel||{}).hotel;if(hn&&slug(hn)===p.slug)n=hn;}catch(e){}
   if(!n)n=p.slug.split('_').map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w;}).join(' ');
-  return n+(p.svc==='focused'?' (Focused)':'');
+  return n+(p.svc==='focused'?' (Focused)':'')+(p.base.indexOf('cpa2027')===0?' · 2027':' · 2026');
 }
-function idb(){return new Promise(function(res,rej){
-  var r=indexedDB.open('cpa2026_safety',1);
+function idb(name){return new Promise(function(res,rej){
+  var r=indexedDB.open(name||'cpa2026_safety',1);
   r.onupgradeneeded=function(){var db=r.result;
     if(!db.objectStoreNames.contains('snaps')){var s=db.createObjectStore('snaps',{keyPath:'id',autoIncrement:true});s.createIndex('hk','hk');}
     if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv');};
@@ -108,7 +110,8 @@ function validate(p){
   if(!isObj(p)||p.format!=='cpa-origin-move'||p.v!==1||!isObj(p.ls))return false;
   var ok=Object.keys(p.ls).every(function(k){return /^cpa/.test(k)&&typeof p.ls[k]==='string';});
   if(!ok)return false;
-  if(p.snaps!=null&&(!Array.isArray(p.snaps)||!p.snaps.every(function(s){return isObj(s)&&typeof s.hk==='string'&&typeof s.t==='number'&&isObj(s.data);})))return false;
+  var okSnaps=function(a){return a==null||(Array.isArray(a)&&a.every(function(s){return isObj(s)&&typeof s.hk==='string'&&typeof s.t==='number'&&isObj(s.data);}));};
+  if(!okSnaps(p.snaps)||!okSnaps(p.snaps27))return false;
   return true;
 }
 function unionList(a,b){var out=a.slice();b.forEach(function(h){if(typeof h==='string'&&!out.some(function(x){return slug(x)===slug(h);}))out.push(h);});return out;}
@@ -135,12 +138,12 @@ function apply(p,pl,replace){
   if(replace)pl.conflict.forEach(function(k){backup[k]=localStorage.getItem(k);writes.push([k,p.ls[k]]);});
   pl.add.forEach(function(k){var c=localStorage.getItem(k);if(c!=null)backup[k]=c;});
   /* restore points of what is here now, for every hotel whose current-format keys get replaced */
-  var hks={};Object.keys(backup).forEach(function(k){var d=parseDataKey(k);if(d&&k===d.base+'__'+d.slug+'__'+d.svc)hks[d.slug+'__'+d.svc]=d;});
+  var hks={};Object.keys(backup).forEach(function(k){var d=parseDataKey(k);if(d&&BASES26.indexOf(d.base)>-1&&k===d.base+'__'+d.slug+'__'+d.svc)hks[d.slug+'__'+d.svc]=d;});
   return idb().then(function(db){return new Promise(function(res,rej){
     var tx=db.transaction(['snaps','kv'],'readwrite'),st=tx.objectStore('snaps');
     if(Object.keys(backup).length)tx.objectStore('kv').put({t:t0,from:p.from,values:backup},'moveBackup:'+t0);
     Object.keys(hks).forEach(function(hk){
-      var d=hks[hk],data={};DATA_BASES.forEach(function(b){var v=localStorage.getItem(b+'__'+hk);if(v!=null)data[b]=v;});
+      var d=hks[hk],data={};BASES26.forEach(function(b){var v=localStorage.getItem(b+'__'+hk);if(v!=null)data[b]=v;});
       st.add({hk:hk,hotel:d.slug.replace(/_/g,' '),svc:d.svc,t:t0,reason:'before-move',data:data});
     });
     var n=0,q=st.getAll();
@@ -150,7 +153,18 @@ function apply(p,pl,replace){
         var r={hk:s.hk,hotel:s.hotel,svc:s.svc,t:s.t,reason:s.reason,data:s.data};st.add(r);n++;});
     };
     tx.oncomplete=function(){res(n);};tx.onerror=function(){rej(tx.error);};tx.onabort=function(){rej(tx.error);};
-  });}).then(function(nSnaps){
+  });}).then(function(n26){
+    if(!(p.snaps27||[]).length)return n26;
+    return idb('cpa2027_safety').then(function(db){return new Promise(function(res,rej){
+      var tx=db.transaction('snaps','readwrite'),st=tx.objectStore('snaps'),n=0,q=st.getAll();
+      q.onsuccess=function(){
+        var have={};(q.result||[]).forEach(function(r){have[r.hk+'|'+r.t+'|'+r.reason]=1;});
+        p.snaps27.forEach(function(s){var key=s.hk+'|'+s.t+'|'+s.reason;if(have[key])return;have[key]=1;
+          st.add({hk:s.hk,hotel:s.hotel,svc:s.svc,t:s.t,reason:s.reason,data:s.data});n++;});
+      };
+      tx.oncomplete=function(){res(n26+n);};tx.onerror=function(){rej(tx.error);};tx.onabort=function(){rej(tx.error);};
+    });});
+  }).then(function(nSnaps){
     writes.forEach(function(kv){localStorage.setItem(kv[0],kv[1]);});
     var bad=writes.filter(function(kv){return localStorage.getItem(kv[0])!==kv[1];});
     if(bad.length)throw new Error('verify');

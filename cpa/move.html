@@ -34,8 +34,9 @@ ul{font-size:13px;line-height:1.6;padding-left:20px}
 var NEW_BASE='https://jkm-cpa.pages.dev/';
 var NEW_ORIGIN=new URL(NEW_BASE).origin;
 var VIEW=/(?:^|[?&])view=bs(?:&|$)/i.test(location.search)?'bs':'';
-var NEW_URL=NEW_BASE+'CPA_2026_Audit_Dashboard.html'+(VIEW?'?view=bs':'');
-var DATA_BASES=['cpa2026v2','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_ts','cpa_gen_prep'];
+var NEW_URL=NEW_BASE+'CPA_2027_Audit_Dashboard.html'+(VIEW?'?view=bs':'');
+var DATA_BASES=['cpa2026v2','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_ts','cpa_gen_prep',
+  'cpa2027','cpa2027_prep','cpa2027_prep_types','cpa2027_prep_remarks','cpa2027_ts','cpa2027_gen_prep'];
 var T={
  ko:{title:'CPA 2026 대시보드 — 새 주소(이메일 인증)로 데이터 옮기기',none:'이 PC(브라우저)에는 이 주소에 저장된 CPA 데이터가 없습니다. 새 주소로 바로 가시면 됩니다.',
   have:'이 PC(브라우저)에 이 주소로 저장된 데이터가 있습니다. 새 주소에서는 자동으로 보이지 않으니 아래 버튼으로 옮겨 주세요. 먼저 같은 브라우저에서 새 주소에 이메일 인증으로 한 번 로그인해 두면 가장 매끄럽습니다.',
@@ -82,17 +83,17 @@ function hotelName(k,raw){
   var p=parseDataKey(k),n='';
   try{var hn=(JSON.parse(raw).hotel||{}).hotel;if(hn&&slug(hn)===p.slug)n=hn;}catch(e){}
   if(!n)n=p.slug.split('_').map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w;}).join(' ');
-  return n+(p.svc==='focused'?' (Focused)':'');
+  return n+(p.svc==='focused'?' (Focused)':'')+(p.base.indexOf('cpa2027')===0?' · 2027':' · 2026');
 }
 function collectLS(){
   var o={};
   for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^cpa/.test(k)&&k!=='cpa_moved_to')o[k]=localStorage.getItem(k);}
   return o;
 }
-function collectSnaps(){
+function collectSnaps(dbName){
   return new Promise(function(res){
     if(!window.indexedDB){res([]);return;}
-    var r;try{r=indexedDB.open('cpa2026_safety');}catch(e){res([]);return;}
+    var r;try{r=indexedDB.open(dbName||'cpa2026_safety');}catch(e){res([]);return;}
     r.onupgradeneeded=function(){/* nothing was ever saved here */};
     r.onerror=function(){res([]);};
     r.onsuccess=function(){
@@ -104,9 +105,9 @@ function collectSnaps(){
     };
   });
 }
-var LS=collectLS(),SNAPS=[],main=document.getElementById('main');
+var LS=collectLS(),SNAPS=[],SNAPS27=[],main=document.getElementById('main');
 function hotels(){var s={};Object.keys(LS).forEach(function(k){if(parseDataKey(k)&&hasContent(LS[k]))s[hotelName(k,LS[k])]=1;});return Object.keys(s).sort();}
-function payload(){return {format:'cpa-origin-move',v:1,from:location.origin,t:Date.now(),view:VIEW,ls:LS,snaps:SNAPS};}
+function payload(){return {format:'cpa-origin-move',v:1,from:location.origin,t:Date.now(),view:VIEW,ls:LS,snaps:SNAPS,snaps27:SNAPS27};}
 function stamp(){var n=new Date(),p=function(x){return String(x).padStart(2,'0');};return n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+'_'+p(n.getHours())+p(n.getMinutes());}
 function saveFile(){
   var b=new Blob([JSON.stringify(payload())],{type:'application/json'}),a=document.createElement('a');
@@ -141,7 +142,7 @@ function render(){
     html='<div class="st">'+esc(tr('none'))+'</div><a class="btn" href="'+esc(NEW_URL)+'">'+esc(tr('go'))+'</a>';
   }else{
     var mv=null;try{mv=JSON.parse(localStorage.getItem('cpa_moved_to')||'null');}catch(e){}
-    html='<div class="st">'+esc(tr('have'))+'</div><div class="st">'+esc(tr('hotels'))+(SNAPS.length?' ('+esc(tr('snaps',SNAPS.length))+')':'')+'</div><ul>'+
+    html='<div class="st">'+esc(tr('have'))+'</div><div class="st">'+esc(tr('hotels'))+((SNAPS.length+SNAPS27.length)?' ('+esc(tr('snaps',SNAPS.length+SNAPS27.length))+')':'')+'</div><ul>'+
       hs.map(function(h){return '<li>'+esc(h)+'</li>';}).join('')+'</ul>'+
       (mv&&mv.t?'<div class="st ok">'+esc(tr('moved',new Date(mv.t).toLocaleString()))+'</div>':'')+
       '<button class="btn" id="move">'+esc(tr('move'))+'</button><button class="btn o" id="save">'+esc(tr('save'))+'</button><a class="btn o" href="'+esc(NEW_URL)+'">'+esc(tr('go'))+'</a>';
@@ -152,9 +153,9 @@ function render(){
   var s=document.getElementById('save');if(s)s.onclick=saveFile;
 }
 document.querySelectorAll('.langs button').forEach(function(b){b.onclick=function(){lang=b.dataset.l;render();};});
-if(location.origin===NEW_ORIGIN){location.replace(NEW_BASE+'CPA_2026_Audit_Dashboard.html');}
+if(location.origin===NEW_ORIGIN){location.replace(NEW_BASE+'CPA_2027_Audit_Dashboard.html');}
 render();
-collectSnaps().then(function(s){SNAPS=s;render();});
+collectSnaps('cpa2026_safety').then(function(s){SNAPS=s;return collectSnaps('cpa2027_safety');}).then(function(s){SNAPS27=s;render();});
 </script>
 </body>
 </html>
