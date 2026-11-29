@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<title>CPA 2026 — Move data to the new address</title>
+<style>
+body{margin:0;font-family:'Segoe UI','Malgun Gothic','Yu Gothic',sans-serif;background:#f4f5f7;color:#1B2A41}
+.box{max-width:640px;margin:48px auto;background:#fff;border-radius:14px;padding:28px 32px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+h1{font-size:19px;margin:0 0 10px}
+.url{font-size:15px;font-weight:700;margin:6px 0 16px}.url a{color:#2a5db0}
+.st{font-size:14px;line-height:1.6;margin:12px 0}
+.ok{color:#2f6b4f;font-weight:700}.bad{color:#a12c2c;font-weight:700}
+ul{font-size:13px;line-height:1.6;padding-left:20px}
+.btn{display:inline-block;padding:9px 18px;border-radius:8px;border:1px solid #1B2A41;background:#1B2A41;color:#fff;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;margin:6px 6px 0 0}
+.btn.o{background:#fff;color:#1B2A41}
+.langs{float:right}.langs button{border:1px solid #ccd;background:#fff;border-radius:6px;font-size:11px;padding:3px 8px;cursor:pointer;margin-left:4px}
+.note{font-size:12px;color:#6b7380;margin-top:16px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="langs"><button data-l="ko">한국어</button><button data-l="en">EN</button><button data-l="ja">日本語</button></div>
+  <h1 id="t-title"></h1>
+  <div class="url"><a id="newlink" href="#"></a></div>
+  <div id="main"></div>
+  <div class="note" id="t-note"></div>
+</div>
+<script>
+/* Hands the CPA data saved in this browser at jkm-finance.github.io to the email-protected address
+   (Cloudflare). Browser storage is per address, so it goes over postMessage to the migrate page it
+   opens there, or as a move file. Nothing is deleted here and this address keeps working. */
+var NEW_BASE='https://jkm-cpa.pages.dev/';
+var NEW_ORIGIN=new URL(NEW_BASE).origin;
+var VIEW=/(?:^|[?&])view=bs(?:&|$)/i.test(location.search)?'bs':'';
+var NEW_URL=NEW_BASE+'CPA_2026_Audit_Dashboard.html'+(VIEW?'?view=bs':'');
+var DATA_BASES=['cpa2026v2','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_ts','cpa_gen_prep'];
+var T={
+ ko:{title:'CPA 2026 대시보드 — 새 주소(이메일 인증)로 데이터 옮기기',none:'이 PC(브라우저)에는 이 주소에 저장된 CPA 데이터가 없습니다. 새 주소로 바로 가시면 됩니다.',
+  have:'이 PC(브라우저)에 이 주소로 저장된 데이터가 있습니다. 새 주소에서는 자동으로 보이지 않으니 아래 버튼으로 옮겨 주세요. 먼저 같은 브라우저에서 새 주소에 이메일 인증으로 한 번 로그인해 두면 가장 매끄럽습니다.',
+  hotels:'옮길 호텔',move:'새 주소로 데이터 옮기기',save:'이동 파일로 저장',go:'새 주소로 가기',
+  moving:'새 주소 창에서 데이터를 받는 중입니다…',popup:'새 창이 열리지 않았습니다. 팝업 차단을 풀거나, 「이동 파일로 저장」 후 새 주소의 migrate 화면(jkm-cpa.pages.dev/migrate.html)에서 불러오세요.',
+  done:'옮기기 완료 — 새 주소 창에서 대시보드를 여세요.',failed:'옮기기에 실패했습니다: ',moved:'{n}에 이미 옮겼습니다. 다시 옮겨도 같은 내용은 중복되지 않습니다.',
+  slow:'새 창에서 데이터를 받지 못했습니다(이메일 인증을 거치며 연결이 끊겼을 수 있습니다). 「새 주소로 데이터 옮기기」를 한 번 더 누르거나, 「이동 파일로 저장」 → 새 주소의 migrate 화면에서 불러오세요.',
+  note:'이 주소의 데이터는 지우지 않고, 이 주소도 계속 열립니다. 옮긴 뒤에는 새 주소에서만 입력해 주세요(두 주소에 따로 입력하면 내용이 갈라집니다). 🛟 Backup 폴더 자동 백업을 쓰고 있었다면 새 주소에서 폴더를 한 번 다시 연결해 주세요.',snaps:'복원 지점 {n}개 포함'},
+ en:{title:'CPA 2026 Dashboard — Move data to the new (email sign-in) address',none:'No CPA data from this address is stored in this browser. Just go to the new address.',
+  have:'This browser has data saved at this address. It does not appear at the new address automatically — move it with the button below. It goes most smoothly if you first sign in once at the new address (email code) in this same browser.',
+  hotels:'Hotels to move',move:'Move my data to the new address',save:'Save as move file',go:'Go to the new address',
+  moving:'The new address window is receiving the data…',popup:'The new window did not open. Allow pop-ups, or “Save as move file” and load it on the new address migrate page (jkm-cpa.pages.dev/migrate.html).',
+  done:'Move complete — open the dashboard in the new address window.',failed:'Move failed: ',moved:'Already moved on {n}. Moving again does not duplicate identical content.',
+  slow:'The new window has not received the data (the email sign-in may have cut the link). Press “Move my data to the new address” once more, or “Save as move file” and load it on the new address migrate page.',
+  note:'The data at this address is not deleted and this address keeps working. After moving, enter data only at the new address (entering at both splits the content). If you used the 🛟 Backup folder auto-backup, connect the folder once again at the new address.',snaps:'includes {n} restore point(s)'},
+ ja:{title:'CPA 2026 ダッシュボード — 新アドレス（メール認証）へデータを移す',none:'このPC（ブラウザ）にはこのアドレスで保存したCPAデータがありません。新アドレスへそのまま移動してください。',
+  have:'このPC（ブラウザ）にこのアドレスで保存したデータがあります。新アドレスでは自動で表示されないため、下のボタンで移してください。先に同じブラウザで新アドレスにメール認証で一度ログインしておくとスムーズです。',
+  hotels:'移すホテル',move:'新アドレスへデータを移す',save:'移行ファイルとして保存',go:'新アドレスへ移動',
+  moving:'新アドレスのウィンドウでデータを受け取っています…',popup:'新しいウィンドウが開きませんでした。ポップアップを許可するか、「移行ファイルとして保存」して新アドレスの migrate 画面（jkm-cpa.pages.dev/migrate.html）で読み込んでください。',
+  done:'移行完了 — 新アドレスのウィンドウでダッシュボードを開いてください。',failed:'移行に失敗しました: ',moved:'{n} に移行済みです。もう一度移しても同じ内容は重複しません。',
+  slow:'新しいウィンドウでデータを受け取れていません（メール認証で接続が切れた可能性があります）。「新アドレスへデータを移す」をもう一度押すか、「移行ファイルとして保存」して新アドレスの migrate 画面で読み込んでください。',
+  note:'このアドレスのデータは削除せず、このアドレスも引き続き開けます。移した後は新アドレスだけで入力してください（両方に入力すると内容が分かれます）。🛟 Backup のフォルダ自動バックアップを使っていた場合は、新アドレスでフォルダをもう一度接続してください。',snaps:'復元ポイント{n}件を含む'}
+};
+var lang=(function(){var l=(navigator.language||'ko').slice(0,2);return T[l]?l:'ko';})();
+function tr(k,n){return T[lang][k].replace('{n}',n);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function slug(h){return (h||'').trim().toLowerCase().replace(/\s+/g,'_');}
+function isObj(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
+function parseDataKey(k){
+  for(var i=0;i<DATA_BASES.length;i++){
+    var b=DATA_BASES[i];if(k.indexOf(b+'__')!==0)continue;
+    var rest=k.slice(b.length+2),m=rest.match(/^(.+)__(full|focused)$/);
+    return m?{base:b,slug:slug(m[1]),svc:m[2]}:{base:b,slug:slug(rest),svc:'full'};
+  }
+  return null;
+}
+function hasContent(raw){
+  if(!raw)return false;
+  try{var o=JSON.parse(raw);if(!isObj(o))return false;
+    return Object.keys(o).some(function(k){if(k==='hotel')return false;var v=o[k];return isObj(v)?Object.keys(v).length>0:!!v;});
+  }catch(e){return false;}
+}
+function hotelName(k,raw){
+  var p=parseDataKey(k),n='';
+  try{var hn=(JSON.parse(raw).hotel||{}).hotel;if(hn&&slug(hn)===p.slug)n=hn;}catch(e){}
+  if(!n)n=p.slug.split('_').map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w;}).join(' ');
+  return n+(p.svc==='focused'?' (Focused)':'');
+}
+function collectLS(){
+  var o={};
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^cpa/.test(k)&&k!=='cpa_moved_to')o[k]=localStorage.getItem(k);}
+  return o;
+}
+function collectSnaps(){
+  return new Promise(function(res){
+    if(!window.indexedDB){res([]);return;}
+    var r;try{r=indexedDB.open('cpa2026_safety');}catch(e){res([]);return;}
+    r.onupgradeneeded=function(){/* nothing was ever saved here */};
+    r.onerror=function(){res([]);};
+    r.onsuccess=function(){
+      var db=r.result;
+      if(!db.objectStoreNames.contains('snaps')){db.close();res([]);return;}
+      var q=db.transaction('snaps').objectStore('snaps').getAll();
+      q.onsuccess=function(){db.close();res((q.result||[]).map(function(s){return {hk:s.hk,hotel:s.hotel,svc:s.svc,t:s.t,reason:s.reason,data:s.data};}));};
+      q.onerror=function(){db.close();res([]);};
+    };
+  });
+}
+var LS=collectLS(),SNAPS=[],main=document.getElementById('main');
+function hotels(){var s={};Object.keys(LS).forEach(function(k){if(parseDataKey(k)&&hasContent(LS[k]))s[hotelName(k,LS[k])]=1;});return Object.keys(s).sort();}
+function payload(){return {format:'cpa-origin-move',v:1,from:location.origin,t:Date.now(),view:VIEW,ls:LS,snaps:SNAPS};}
+function stamp(){var n=new Date(),p=function(x){return String(x).padStart(2,'0');};return n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate())+'_'+p(n.getHours())+p(n.getMinutes());}
+function saveFile(){
+  var b=new Blob([JSON.stringify(payload())],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='CPA2026_move_'+stamp()+'.json';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+var win=null,sent=false;
+function status(cls,text){var s=document.getElementById('status');s.className='st '+cls;s.textContent=text;}
+function move(){
+  sent=false;
+  win=window.open(NEW_BASE+'migrate.html','cpa2026_move');
+  if(!win){status('bad',tr('popup'));return;}
+  status('',tr('moving'));
+  setTimeout(function(){if(!sent)status('bad',tr('slow'));},90000);
+}
+window.addEventListener('message',function(e){
+  if(e.origin!==NEW_ORIGIN||!win||e.source!==win)return;
+  var d=e.data;if(!isObj(d))return;
+  if(d.type==='cpa-move-ready'&&!sent){sent=true;win.postMessage({type:'cpa-move-data',payload:payload()},NEW_ORIGIN);}
+  else if(d.type==='cpa-move-done'){
+    try{localStorage.setItem('cpa_moved_to',JSON.stringify({t:Date.now(),to:NEW_BASE,counts:d.counts}));}catch(x){}
+    status('ok','✔ '+tr('done'));
+  }
+  else if(d.type==='cpa-move-failed'){sent=false;status('bad',tr('failed')+(d.error||''));}
+});
+function render(){
+  document.getElementById('t-title').textContent=tr('title');
+  document.getElementById('t-note').textContent=tr('note');
+  var a=document.getElementById('newlink');a.href=NEW_URL;a.textContent=NEW_URL;
+  var hs=hotels(),html='';
+  if(!hs.length){
+    html='<div class="st">'+esc(tr('none'))+'</div><a class="btn" href="'+esc(NEW_URL)+'">'+esc(tr('go'))+'</a>';
+  }else{
+    var mv=null;try{mv=JSON.parse(localStorage.getItem('cpa_moved_to')||'null');}catch(e){}
+    html='<div class="st">'+esc(tr('have'))+'</div><div class="st">'+esc(tr('hotels'))+(SNAPS.length?' ('+esc(tr('snaps',SNAPS.length))+')':'')+'</div><ul>'+
+      hs.map(function(h){return '<li>'+esc(h)+'</li>';}).join('')+'</ul>'+
+      (mv&&mv.t?'<div class="st ok">'+esc(tr('moved',new Date(mv.t).toLocaleString()))+'</div>':'')+
+      '<button class="btn" id="move">'+esc(tr('move'))+'</button><button class="btn o" id="save">'+esc(tr('save'))+'</button><a class="btn o" href="'+esc(NEW_URL)+'">'+esc(tr('go'))+'</a>';
+  }
+  html+='<div class="st" id="status"></div>';
+  main.innerHTML=html;
+  var m=document.getElementById('move');if(m)m.onclick=move;
+  var s=document.getElementById('save');if(s)s.onclick=saveFile;
+}
+document.querySelectorAll('.langs button').forEach(function(b){b.onclick=function(){lang=b.dataset.l;render();};});
+if(location.origin===NEW_ORIGIN){location.replace(NEW_BASE+'CPA_2026_Audit_Dashboard.html');}
+render();
+collectSnaps().then(function(s){SNAPS=s;render();});
+</script>
+</body>
+</html>

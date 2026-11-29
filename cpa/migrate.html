@@ -23,23 +23,26 @@ ul{font-size:13px;line-height:1.6;padding-left:20px}
 <div class="box">
   <div class="langs"><button data-l="ko">한국어</button><button data-l="en">EN</button><button data-l="ja">日本語</button></div>
   <h1 id="t-title"></h1>
-  <div class="sub">https://jkm-finance.github.io/cpa/</div>
+  <div class="sub" id="here"></div>
   <div id="main"></div>
   <div class="note" id="t-note"></div>
 </div>
 <script>
-/* Receives the CPA data of the old address (rlee1829.github.io) and stores it here.
+/* Receives the CPA data of the previous address and stores it here:
+   rlee1829.github.io -> jkm-finance.github.io/cpa/, and jkm-finance.github.io -> jkm-cpa.pages.dev (email sign-in).
    Browser storage is per address, so the old page sends it over postMessage (or as a move file).
    Rules: missing/empty here -> added; identical -> skipped; different -> asked (the value here is
    kept as a restore point first). Hotel lists are combined. Nothing is deleted at either address. */
-var OLD_ORIGIN='https://rlee1829.github.io';
+var SOURCES={'https://jkm-cpa.pages.dev':'https://jkm-finance.github.io'};
+var OLD_ORIGIN=SOURCES[location.origin]||'https://rlee1829.github.io';
+var OLD_HOST=OLD_ORIGIN.replace(/^https?:\/\//,'');
 var DASH='CPA_2026_Audit_Dashboard.html';
 var DATA_BASES=['cpa2026v2','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_ts','cpa_gen_prep'];
 var LIST_KEYS={'cpa2026_hotels':1,'cpa2026_hotels__full':1,'cpa2026_hotels__focused':1};
 var MAP_KEYS={'cpa2026_hidden_hotels':1,'cpa_legacy_merged':1};
 var T={
  ko:{title:'CPA 2026 대시보드 — 데이터 받기',wait:'예전 주소에서 데이터를 기다리는 중입니다…',
-  noOpener:'이 화면은 예전 주소(rlee1829.github.io)의 「새 주소로 데이터 옮기기」 버튼으로 열립니다. 이동 파일을 저장해 두었다면 아래에서 불러오세요.',
+  noOpener:'이 화면은 예전 주소({h})의 「새 주소로 데이터 옮기기」 버튼으로 열립니다. 이동 파일을 저장해 두었다면 아래에서 불러오세요.',
   file:'이동 파일 불러오기',dash:'대시보드 열기',bad:'받은 데이터 형식이 올바르지 않습니다.',
   conflictQ:'새 주소에 이미 다른 내용이 있는 항목이 {n}개 있습니다. 어떻게 할까요?',
   useOld:'예전 주소 내용으로 바꾸기',keepNew:'새 주소 내용 유지',
@@ -49,7 +52,7 @@ var T={
   storeFail:'저장 공간이 부족하거나 저장이 막혀 있습니다: ',
   note:'예전 주소의 데이터는 지워지지 않습니다. 대시보드의 🛟 Backup 폴더 자동 백업을 쓰고 있었다면 새 주소에서 폴더를 한 번 다시 연결해 주세요.'},
  en:{title:'CPA 2026 Dashboard — Receive data',wait:'Waiting for data from the old address…',
-  noOpener:'This page is opened by the “Move my data to the new address” button on the old address (rlee1829.github.io). If you saved a move file, load it below.',
+  noOpener:'This page is opened by the “Move my data to the new address” button on the old address ({h}). If you saved a move file, load it below.',
   file:'Load move file',dash:'Open dashboard',bad:'The data received is not in the expected format.',
   conflictQ:'{n} item(s) already have different content at the new address. What should happen?',
   useOld:'Use the old address content',keepNew:'Keep the new address content',
@@ -59,7 +62,7 @@ var T={
   storeFail:'Storage is full or blocked: ',
   note:'The data at the old address is not deleted. If you used the 🛟 Backup folder auto-backup, connect the folder once again at the new address.'},
  ja:{title:'CPA 2026 ダッシュボード — データ受取',wait:'旧アドレスからのデータを待っています…',
-  noOpener:'この画面は旧アドレス（rlee1829.github.io）の「新アドレスへデータを移す」ボタンで開きます。移行ファイルを保存した場合は下から読み込んでください。',
+  noOpener:'この画面は旧アドレス（{h}）の「新アドレスへデータを移す」ボタンで開きます。移行ファイルを保存した場合は下から読み込んでください。',
   file:'移行ファイルを読み込む',dash:'ダッシュボードを開く',bad:'受け取ったデータの形式が正しくありません。',
   conflictQ:'新アドレスにすでに異なる内容がある項目が{n}件あります。どうしますか？',
   useOld:'旧アドレスの内容に置き換える',keepNew:'新アドレスの内容を残す',
@@ -70,7 +73,7 @@ var T={
   note:'旧アドレスのデータは削除されません。🛟 Backup のフォルダ自動バックアップを使っていた場合は、新アドレスでフォルダをもう一度接続してください。'}
 };
 var lang=(function(){var l=(navigator.language||'ko').slice(0,2);return T[l]?l:'ko';})();
-function tr(k,n){return T[lang][k].replace('{n}',n);}
+function tr(k,n){return T[lang][k].replace('{n}',n).replace('{h}',OLD_HOST);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function slug(h){return (h||'').trim().toLowerCase().replace(/\s+/g,'_');}
 function isObj(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -185,6 +188,7 @@ function receive(p){
 function start(){
   document.getElementById('t-title').textContent=tr('title');
   document.getElementById('t-note').textContent=tr('note');
+  document.getElementById('here').textContent=location.origin+location.pathname.replace(/migrate(\.html)?$/,'');
   if(payload)return;
   var html=window.opener?'<div class="st" id="waiting">'+esc(tr('wait'))+'</div>':'<div class="st">'+esc(tr('noOpener'))+'</div>';
   html+='<label class="btn o">'+esc(tr('file'))+'<input type="file" id="mf" accept=".json,application/json" style="display:none"></label> <a class="btn o" href="'+DASH+'">'+esc(tr('dash'))+'</a>';
