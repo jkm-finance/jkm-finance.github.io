@@ -8,6 +8,7 @@ import { readAndVerify, buildFile, backupPayload, fileName } from './files.js';
 import { tryEditLock } from './safety.js';
 import { workspaceFromAssignment, applyAssignment } from './merge.js';
 import { openWorkspace, setUserName, langRow, openDof } from './main.js';
+import { ON_CF } from './host.js';
 import { FinalStore } from './store.js';
 import { newFromExport } from './ui-ab.js';
 
@@ -82,6 +83,8 @@ export async function renderStart(ctl) {
   if (!visible.length) { newer.open = true; newer.classList.add('solo'); }   // nothing to continue: no fold, just the choices
   box.appendChild(newer);
   box.appendChild(langRow(() => renderStart(ctl)));
+  // no password screen here: Area / Regional consolidation is entered from this link with its own password
+  if (ON_CF) box.appendChild(h('div', { class: 'grestore' }, h('a', { class: 'gbtn link', href: '?region', text: t('start.regionLink') })));
 }
 
 function wsRow(w, onOpen, onDelete) {

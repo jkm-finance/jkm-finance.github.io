@@ -2,6 +2,7 @@
 // Data from tools/sync_policies.py.
 import POLICIES from '../data/policies.js';
 import { h } from './dom.js';
+import { ON_CF, GH_CPA, CF_CPA } from './host.js';
 
 export function policyCode(policy) {
   const p = (policy || '').trim();
@@ -11,7 +12,8 @@ export function policyCode(policy) {
 
 export function policyUrl(policy) {
   const f = POLICIES[policyCode(policy)];
-  return f && /^https:\/\/jkm-finance\.github\.io\/cpa\//.test(f) ? f : null;
+  if (!f || !/^https:\/\/jkm-finance\.github\.io\/cpa\//.test(f)) return null;
+  return ON_CF ? CF_CPA + f.slice(GH_CPA.length) : f;   // the email-protected CSA links to the email-protected CPA copy
 }
 
 // A link that opens the PDF in a new tab, or plain text when the reference is not a document.

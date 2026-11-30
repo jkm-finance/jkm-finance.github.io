@@ -11,6 +11,7 @@ import { renderStart } from './ui-start.js';
 import { renderWorkspace, refreshChrome } from './ui-work.js';
 import { renderRegional } from './ui-regional.js';
 import { renderDofViewer } from './ui-report.js';
+import { ON_CF } from './host.js';
 
 const PASSWORDS = { jkm: 'work', apac: 'region' };   // screen gate only (SPEC §13)
 const SAVE_DELAY = 800;
@@ -46,6 +47,8 @@ async function boot() {
   const auth = sessionStorage.getItem('jkmcsa.auth');
   if (auth === 'region') return enterRegional();
   if (auth === 'work') return afterAuth();
+  // The email-protected address has no "jkm" password; Area / Regional still enters with its password (?region).
+  if (ON_CF && !/(?:^|[?&])region(?:[=&]|$)/.test(location.search)) { sessionStorage.setItem('jkmcsa.auth', 'work'); return afterAuth(); }
   renderPassword();
 }
 

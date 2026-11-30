@@ -50,6 +50,7 @@ const D = {
   'status.approved': ['검토완료', 'Approved', 'レビュー完了'],
   'status.entered': ['입력완료', 'Entered', '入力完了'],
 
+  'start.regionLink': ['📊 Area / Regional 취합으로 들어가기 (비밀번호 apac)', '📊 Area / Regional consolidation (password apac)', '📊 Area / Regional 集計へ（パスワード apac）'],
   'start.name': ['내 이름', 'Your name', 'お名前'],
   'start.namePh': ['이름 (변경 기록에 남습니다)', 'Name (recorded in change history)', '氏名（変更履歴に記録されます）'],
   'start.nameRequired': ['먼저 이름을 입력하세요', 'Please enter your name first', '先にお名前を入力してください'],
