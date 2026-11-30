@@ -11,7 +11,7 @@ import { renderStart } from './ui-start.js';
 import { renderWorkspace, refreshChrome } from './ui-work.js';
 import { renderRegional } from './ui-regional.js';
 import { renderDofViewer } from './ui-report.js';
-import { ON_CF } from './host.js';
+import { ON_CF, ON_OLD, NEW_BASE } from './host.js';
 
 const PASSWORDS = { jkm: 'work', apac: 'region' };   // screen gate only (SPEC §13)
 const SAVE_DELAY = 800;
@@ -35,6 +35,7 @@ window.__csa = ctl;   // for browser tests only
 async function boot() {
   document.documentElement.lang = getLang();
   installErrorTrap();
+  if (ON_OLD && await forwardFromOld()) return;
   try {
     ctl.store = await new WorkStore().open();
   } catch (e) {
@@ -50,6 +51,20 @@ async function boot() {
   // The email-protected address has no "jkm" password; Area / Regional still enters with its password (?region).
   if (ON_CF && !/(?:^|[?&])region(?:[=&]|$)/.test(location.search)) { sessionStorage.setItem('jkmcsa.auth', 'work'); return afterAuth(); }
   renderPassword();
+}
+
+// v0.5.1: CSA now lives at the email-protected address. The old (GitHub) address forwards there; data saved here
+// that was not moved yet (or changed since the move) goes through move.html first. Nothing is deleted here.
+async function forwardFromOld() {
+  try {
+    const { dumpAll, signature } = await import('./transfer.js');
+    const sig = signature(await dumpAll());
+    let mv = null; try { mv = JSON.parse(localStorage.getItem('jkmcsa.movedTo') || 'null'); } catch { /* none */ }
+    const root = document.getElementById('root'); if (root) root.textContent = '→ ' + NEW_BASE;
+    if (!sig || (mv && mv.sig === sig)) location.replace(NEW_BASE + location.search + location.hash);
+    else location.replace('move.html');
+    return true;
+  } catch { return false; }   // storage unreadable here: the old address keeps working as before
 }
 
 function showFatalStart(code) {
