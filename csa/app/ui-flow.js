@@ -4,6 +4,7 @@ import { t, getLang, itemText } from './i18n.js';
 import { getItemSet } from './itemsets.js';
 import { isAnswered, assignedTo, contentOf, itemOverride, hasItemsIn } from './model.js';
 import { parseAssigneePaste, planFromPaste } from './assign.js';
+import { ss } from './util.js';
 import { emptySchedule } from './schedule.js';
 import { stageLabel } from './ui-work.js';
 import * as wf from './workflow.js';
@@ -32,8 +33,8 @@ export function renderAssign(ctl) {
   });
   const save = async () => {
     const sections = Object.fromEntries(Object.entries(inputs).map(([k, el]) => [k, el.value.split(',').map((x) => x.trim()).filter(Boolean)]));
-    await run((d) => wf.setAssignment(d, sections), { render: true });
-    toast(t('assign.saved'));
+    const r = await run((d) => wf.setAssignment(d, sections), { render: true });
+    if (r) toast(t('assign.saved'));
   };
   const exportFile = async (who) => {
     await flush();
@@ -330,8 +331,8 @@ async function submitFlow(ctl, sections) {
   if (!ok) return;
   const file = await F.buildFile('submission', doc, payload);
   download(JSON.stringify(file), F.fileName('submission', doc, `${sections.join('-')}_${doc.local.me}`));
-  await run((d) => wf.markSubmitted(d, Object.keys(payload.items)), { render: true });
-  toast(t('submit.done'), 5000);
+  const r = await run((d) => wf.markSubmitted(d, Object.keys(payload.items)), { render: true });
+  if (r) toast(t('submit.done'), 5000);
 }
 
 // ---- backup pane ---------------------------------------------------------------------------
@@ -349,7 +350,7 @@ export function renderBackupPane(ctl) {
           const yes = await modal({ title: t('backup.restore'), body: h('p', { text: t('backup.restoreConfirm', { at: fmtTime(sn.at) }) }), buttons: [{ label: t('btn.cancel'), value: false }, { label: t('backup.restore'), cls: 'btn-n', value: true }] });
           if (yes) restoreSnapshot(sn.id);
         } })))))));
-  });
+  }).catch(() => { clear(snapsBox); snapsBox.appendChild(h('p', { class: 'ferr', text: t('err.storage') })); });
   const exportFull = async () => { await flush(); const f = await fullBackupFile(); download(JSON.stringify(f), F.fileName('backup', ctl.state.doc)); s.lastFullExport = Date.now(); };
   return pane(
     card(t('backup.folderTitle'),
@@ -363,7 +364,8 @@ export function renderBackupPane(ctl) {
     card(t('backup.manageTitle'),
       h('div', { class: 'acts' },
         h('button', { class: 'btn btn-l', disabled: s.readonly, why: t('err.readonly'), text: doc.local.hidden ? t('backup.unhide') : t('backup.hide'), onclick: async () => {
-          s.doc = await ctl.store.touch(s.doc, { hidden: !doc.local.hidden }); toast(t('backup.hiddenChanged')); renderWorkspace(ctl);
+          try { s.doc = await ctl.store.touch(s.doc, { hidden: !doc.local.hidden }); toast(t('backup.hiddenChanged')); } catch (e) { toast(t('err.' + (e.code || 'storage'))); }
+          renderWorkspace(ctl);
         } }),
         h('button', { class: 'btn btn-n', disabled: s.readonly, why: t('err.readonly'), text: t('backup.delete'), onclick: () => deleteFlow(ctl) }))));
 }
@@ -384,11 +386,13 @@ async function deleteFlow(ctl) {
   await flush();
   // The downloaded full backup is the safety net: restore points are deleted with the workspace.
   const wsId = doc.wsId;
+  if (s.unsub) s.unsub();
+  if (s.unwait) s.unwait();
   if (s.lock) s.lock.release();
-  s.lock = null; s.readonly = true; s.doc = null;
-  sessionStorage.removeItem('jkmcsa.current');
-  await ctl.store.deleteWorkspace(wsId);
-  toast(t('backup.deleted'));
+  if (s.pendingLock) s.pendingLock.release();
+  Object.assign(s, { lock: null, pendingLock: null, unsub: null, unwait: null, readonly: true, doc: null, dirty: false, pendingEvents: [] });
+  ss.del('jkmcsa.current');
+  try { await ctl.store.deleteWorkspace(wsId); toast(t('backup.deleted')); } catch (e) { toast(t('err.' + (e.code || 'storage'))); }
   goStart();
 }
 

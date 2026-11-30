@@ -1,7 +1,7 @@
 // Boot, gates and the workspace controller (autosave, restore points, backups, tab lock).
 import { APP_VERSION, YEAR } from './version.js';
 import { withProgress } from './schedule.js';
-import { todayLocal } from './util.js';
+import { todayLocal, ss } from './util.js';
 import { h, clear, toast, modal, download } from './dom.js';
 import { t, getLang, setLang } from './i18n.js';
 import { WorkStore, StoreError } from './store.js';
@@ -11,9 +11,9 @@ import { renderStart } from './ui-start.js';
 import { renderWorkspace, refreshChrome } from './ui-work.js';
 import { renderRegional } from './ui-regional.js';
 import { renderDofViewer } from './ui-report.js';
-import { ON_CF, ON_OLD, NEW_BASE } from './host.js';
+import { ON_CF, ON_OLD, NEW_BASE, REGION_ON } from './host.js';
 
-const PASSWORDS = { jkm: 'work', apac: 'region' };   // screen gate only (SPEC §13)
+const PASSWORDS = REGION_ON ? { jkm: 'work', apac: 'region' } : { jkm: 'work' };   // screen gate only (SPEC §13)
 const SAVE_DELAY = 800;
 const SNAP_EVERY = 5 * 60 * 1000;
 const BACKUP_EVERY = 15 * 1000;
@@ -45,11 +45,11 @@ async function boot() {
   requestPersist().then((ok) => ctl.store.kvSet('persistRequested', { ok, at: new Date().toISOString() }).catch(() => {}));
   ctl.state.me = (await ctl.store.kvGet('userName')) || '';
   checkVersionLater();
-  const auth = sessionStorage.getItem('jkmcsa.auth');
-  if (auth === 'region') return enterRegional();
+  const auth = ss.get('jkmcsa.auth');
+  if (auth === 'region' && REGION_ON) return enterRegional();
   if (auth === 'work') return afterAuth();
   // The email-protected address has no "jkm" password; Area / Regional still enters with its password (?region).
-  if (ON_CF && !/(?:^|[?&])region(?:[=&]|$)/.test(location.search)) { sessionStorage.setItem('jkmcsa.auth', 'work'); return afterAuth(); }
+  if (ON_CF && !(REGION_ON && /(?:^|[?&])region(?:[=&]|$)/.test(location.search))) { ss.set('jkmcsa.auth', 'work'); return afterAuth(); }
   renderPassword();
 }
 
@@ -82,7 +82,7 @@ function renderPassword() {
   const go = () => {
     const mode = PASSWORDS[input.value.trim().toLowerCase()];
     if (!mode) { err.textContent = t('pw.wrong'); input.select(); return; }
-    sessionStorage.setItem('jkmcsa.auth', mode);
+    ss.set('jkmcsa.auth', mode);
     if (mode === 'region') enterRegional(); else afterAuth();
   };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
@@ -107,7 +107,7 @@ export function guideLink(cls = 'btn btn-o') {
 }
 
 async function afterAuth() {
-  const last = sessionStorage.getItem('jkmcsa.current');
+  const last = ss.get('jkmcsa.current');
   if (last && (await ctl.store.load(last).catch(() => null))) return openWorkspace(last);
   renderStart(ctl);
 }
@@ -139,14 +139,14 @@ export async function openWorkspace(wsId) {
   let doc;
   step('load');
   try { doc = await ctl.store.load(wsId); } catch (e) { toast(t('err.' + (e.code || 'storage'))); return renderStart(ctl); }
-  if (!doc) { sessionStorage.removeItem('jkmcsa.current'); return renderStart(ctl); }
+  if (!doc) { ss.del('jkmcsa.current'); return renderStart(ctl); }
   step('lock');
   const lockP = tryEditLock(wsId);
   const lock = await within(lockP, 3000, null);
   if (!lock) lockP.then((l) => l && l.release());   // a lock that arrives too late is handed back
   Object.assign(s, { doc, readonly: !lock, lock, view: 'overview', section: null, itemId: null, filters: {}, fatal: null, shrink: null, dirty: false, pendingEvents: [], lastSnapSeq: doc.saveSeq, lastSnapAt: Date.now() });
   s.backup = { status: 'none', dir: null, lastSeq: -1, lastAt: null, error: null };
-  sessionStorage.setItem('jkmcsa.current', wsId);
+  ss.set('jkmcsa.current', wsId);
   if (lock) {
     if (s.me && doc.local.me !== s.me) doc.local.me = s.me;
     step('save');
@@ -190,7 +190,7 @@ export async function closeWorkspace() {
   if (s.lock) s.lock.release();
   if (s.pendingLock) s.pendingLock.release();
   Object.assign(s, { doc: null, lock: null, pendingLock: null, unsub: null, unwait: null, readonly: false, pendingEvents: [], dirty: false });
-  sessionStorage.removeItem('jkmcsa.current');
+  ss.del('jkmcsa.current');
 }
 
 // ---- applying changes -------------------------------------------------------
@@ -370,20 +370,34 @@ export async function fullBackupFile() {
   return buildFile('backup', d, backupPayload(d, await ctl.store.history(d.wsId)));
 }
 
+// One folder write at a time. A write that never finishes (e.g. a file locked by OneDrive) is given up
+// after 60 s so later backups still run; a write that finishes after that is not counted.
+const BACKUP_TIMEOUT = 60000;
+let backupRun = 0, backupBusy = false;
 async function maybeBackup(force = false) {
   const s = ctl.state, b = s.backup;
-  if (!s.doc || s.readonly || b.status !== 'ok') return;
+  if (!s.doc || s.readonly || b.status !== 'ok' || backupBusy) return;
   if (!force && s.doc.saveSeq === b.lastSeq) return;
+  const run = ++backupRun, doc = s.doc;
+  backupBusy = true;
+  let timer;
   try {
     const file = await fullBackupFile();
-    const r = await writeBackup(b.dir, s.doc, JSON.stringify(file));
-    b.lastSeq = s.doc.saveSeq; b.lastAt = new Date().toISOString(); b.error = null;
-    await ctl.store.kvSet('backupState:' + s.doc.wsId, { lastAt: b.lastAt, lastSaveSeq: b.lastSeq, bytes: r.bytes || 0 });
+    const r = await Promise.race([writeBackup(b.dir, doc, JSON.stringify(file)),
+      new Promise((_, rej) => { timer = setTimeout(() => rej(Object.assign(new Error('timeout'), { name: 'TimeoutError' })), BACKUP_TIMEOUT); })]);
+    if (run !== backupRun || s.doc !== doc && (!s.doc || s.doc.wsId !== doc.wsId)) return;   // workspace changed meanwhile
+    b.lastSeq = doc.saveSeq; b.lastAt = new Date().toISOString(); b.error = null;
+    await ctl.store.kvSet('backupState:' + doc.wsId, { lastAt: b.lastAt, lastSaveSeq: b.lastSeq, bytes: r.bytes || 0 });
   } catch (e) {
-    b.error = e.name || 'error';
-    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') b.status = 'needPermission';
+    if (run === backupRun) {
+      b.error = e.name || 'error';
+      if (e.name === 'NotAllowedError' || e.name === 'SecurityError') b.status = 'needPermission';
+    }
+  } finally {
+    clearTimeout(timer);
+    backupBusy = false;
+    if (ctl.state.doc) refreshChrome(ctl);
   }
-  refreshChrome(ctl);
 }
 
 setInterval(() => maybeBackup().catch(() => {}), BACKUP_EVERY);

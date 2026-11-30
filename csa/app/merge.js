@@ -59,8 +59,7 @@ export function previewSubmissions(doc, files) {
       else if (entries.some((e) => (cur.rev || 0) > e.baseRev)) type = 'conflict';
       else type = isAnswered(cur) ? 'changed' : 'new';
     }
-    const statKey = type === 'changed' || type === 'new' ? type : type;
-    entries.forEach((e) => { fileStats[e.fi][statKey] += 1; });
+    entries.forEach((e) => { fileStats[e.fi][type] += 1; });
     decisions[id] = {
       id, type, section, outside,
       candidates: [{ source: 'master', content: contentOf(cur), status: cur.status, rev: cur.rev || 0 }]

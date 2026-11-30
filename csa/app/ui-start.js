@@ -6,9 +6,10 @@ import { createWorkspace } from './model.js';
 import { itemSetIdFor, getItemSet } from './itemsets.js';
 import { readAndVerify, buildFile, backupPayload, fileName } from './files.js';
 import { tryEditLock } from './safety.js';
+import { ss } from './util.js';
 import { workspaceFromAssignment, applyAssignment } from './merge.js';
 import { openWorkspace, setUserName, langRow, openDof } from './main.js';
-import { ON_CF } from './host.js';
+import { ON_CF, REGION_ON } from './host.js';
 import { FinalStore } from './store.js';
 import { newFromExport } from './ui-ab.js';
 
@@ -84,7 +85,7 @@ export async function renderStart(ctl) {
   box.appendChild(newer);
   box.appendChild(langRow(() => renderStart(ctl)));
   // no password screen here: Area / Regional consolidation is entered from this link with its own password
-  if (ON_CF) box.appendChild(h('div', { class: 'grestore' }, h('a', { class: 'gbtn link', href: '?region', text: t('start.regionLink') })));
+  if (ON_CF && REGION_ON) box.appendChild(h('div', { class: 'grestore' }, h('a', { class: 'gbtn link', href: '?region', text: t('start.regionLink') })));
 }
 
 function wsRow(w, onOpen, onDelete) {
@@ -132,7 +133,7 @@ async function deleteFromStart(ctl, w) {
     if (!ok) return;
     if (hasData) download(JSON.stringify(await buildFile('backup', doc, backupPayload(doc, history))), fileName('backup', doc));
     await ctl.store.deleteWorkspace(w.wsId);
-    if (sessionStorage.getItem('jkmcsa.current') === w.wsId) sessionStorage.removeItem('jkmcsa.current');
+    if (ss.get('jkmcsa.current') === w.wsId) ss.del('jkmcsa.current');
     toast(hasData ? t('start.deletedBackup') : t('backup.deleted'));
   } catch (e) {
     toast(t('err.' + (e.code || 'storage')));

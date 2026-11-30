@@ -4,6 +4,13 @@ export function uuid() {
   return globalThis.crypto.randomUUID();
 }
 
+// Tab state only (sessionStorage): a blocked or full storage must never stop the app.
+export const ss = {
+  get(k) { try { return globalThis.sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { globalThis.sessionStorage.setItem(k, v); } catch { /* tab state only */ } },
+  del(k) { try { globalThis.sessionStorage.removeItem(k); } catch { /* tab state only */ } },
+};
+
 export function nowISO() {
   return new Date().toISOString();
 }
