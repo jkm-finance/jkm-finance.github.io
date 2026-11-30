@@ -300,3 +300,5 @@ td.num.chg{font-weight:700}
 .hnav .btn{white-space:nowrap}
 #hdr .hacts{margin-left:auto;justify-content:flex-end}
 #ttabs{display:flex;flex:none;border-left:2px solid #c9b47f;box-shadow:-6px 0 8px -6px rgba(0,0,0,.18)}
+/* watermark (same text and place as the CPA dashboard) */
+.wmark{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);pointer-events:none;user-select:none;z-index:9999;white-space:nowrap;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.5px;color:#555;opacity:.45}

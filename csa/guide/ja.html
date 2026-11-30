@@ -12,7 +12,7 @@
 <body>
 <header><div class="in">
   <h1><span class="badge">CSA</span>CSA 2026 セルフアセスメント — 利用ガイド</h1>
-  <p>JKMホテル 内部統制セルフアセスメント · 作成者 · レビュアー（Manager） · Hotel DOF · Area / Regional DOF</p>
+  <p>JKMホテル 内部統制セルフアセスメント · 作成者 · レビュアー（Manager） · Hotel DOF</p>
   <div class="langs"><a href="ko.html">한국어</a><a href="en.html">English</a><a href="ja.html">日本語</a><a href="../">← ダッシュボードへ</a></div>
 </div></header>
 
@@ -23,7 +23,6 @@
   <li><a href="#reviewer">レビュアー（Manager）</a></li>
   <li><a href="#preparer">作成者</a></li>
   <li><a href="#dof">Hotel DOF</a></li>
-  <li><a href="#regional">Area / Regional DOF</a></li>
   <li><a href="#safety">データの安全 — バックアップと復元</a></li>
   <li><a href="#faq">よくある質問・エラーメッセージ</a></li>
   <li><a href="#terms">ステータスと用語</a></li>
@@ -36,7 +35,7 @@
 <ul>
   <li><strong>アドレス</strong>: <code>https://jkm-csa.pages.dev/</code>（会社メール認証 — 初回と一定時間後にメールで届いたコードを入力）。旧アドレス <code>https://jkm-finance.github.io/csa/</code> で開くと新アドレスへ自動で移動します（そのブラウザに移していないデータがあれば移行画面が先に開きます）。</li>
   <li><strong>ブラウザ</strong>: 会社PCの<strong>Edge</strong>（またはChrome）の<strong>通常ウィンドウ</strong>で開いてください。InPrivate/シークレットウィンドウは閉じるとデータが消える恐れがあるため使用しません。</li>
-  <li><strong>パスワード</strong>: 新アドレスではホテル作業（作成者・レビュアー・Hotel DOF）にパスワードはありません（メール認証で代替）。Area / Regional DOF の集計（<code>apac</code>）は現在使用停止中です（6章）。旧アドレスではホテル作業 <code>jkm</code>、集計 <code>apac</code>（タブごとに1回）。以下の手順の「パスワード <code>jkm</code>」は旧アドレスのみ該当します。</li>
+  <li><strong>パスワード</strong>: 新アドレスではホテル作業（作成者・レビュアー・Hotel DOF）にパスワードはありません（メール認証で代替）。旧アドレスではホテル作業のパスワード <code>jkm</code>（タブごとに1回）。以下の手順の「パスワード <code>jkm</code>」は旧アドレスのみ該当します。</li>
   <li><strong>旧アドレスで作業していた場合</strong>: ブラウザはアドレスごとに保存領域が分かれているため、新アドレスでは自動で表示されません。作業していたPCで先に新アドレスに一度ログインし、<code>https://jkm-finance.github.io/csa/move.html</code> → <span class="ui">新アドレスへデータを移す</span>。旧アドレスのデータは削除されず、新アドレスにすでにあるワークスペースは変わりません。自動バックアップフォルダーは新アドレスでもう一度指定してください。</li>
   <li><strong>氏名</strong>: 最初の画面の <span class="ui">お名前</span> に入力します。変更履歴にこの名前が残ります。作成者は、レビュアーが割当に書いた名前と<strong>まったく同じ</strong>に入力してください（例: <code>Irene Kim</code>）。</li>
   <li><strong>言語</strong>: <span class="ui">KO</span> <span class="ui">EN</span> <span class="ui">JA</span> で切り替えます。項目は翻訳文で表示され、<span class="ui">英語原文を表示</span> で原文を確認できます。AuditBoardへは英語原文に基づいて入力します。</li>
@@ -50,14 +49,14 @@
 <div class="flow">
   <span>① レビュアー: 新規CSA</span><i>→</i><span>② 割当ファイルを送る</span><i>→</i><span>③ 作成者: 入力・セクション提出</span><i>→</i>
   <span>④ レビュアー: マージ・レビュー</span><i>→</i><span>⑤ レビュー結果を返す（差戻し修正）</span><i>→</i><span>⑥ AuditBoard入力・ロック</span><i>→</i>
-  <span>⑦ 確定・最終結果ファイル</span><i>→</i><span>⑧ Hotel DOF閲覧・Area/Regional集計</span>
+  <span>⑦ 確定・最終結果ファイル</span><i>→</i><span>⑧ Hotel DOF閲覧</span>
 </div>
 <table>
   <tr><th>ファイル</th><th>作成者</th><th>送付先</th><th>ファイル名の例</th></tr>
   <tr><td>割当ファイル</td><td>レビュアー</td><td>作成者</td><td><code>CSA2026_Hilton_Fukuoka_Sea_Hawk_Focus_ASSIGN_v1_….json</code></td></tr>
   <tr><td>提出ファイル</td><td>作成者</td><td>レビュアー</td><td><code>…_SUBMIT_AP_Irene_Kim_….json</code></td></tr>
   <tr><td>レビュー結果ファイル</td><td>レビュアー</td><td>作成者</td><td><code>…_REVIEW_….json</code></td></tr>
-  <tr><td>最終結果ファイル</td><td>レビュアー</td><td>Hotel DOF、Area / Regional DOF</td><td><code>…_FINAL_v1_….json</code></td></tr>
+  <tr><td>最終結果ファイル</td><td>レビュアー</td><td>Hotel DOF</td><td><code>…_FINAL_v1_….json</code></td></tr>
   <tr><td>フルバックアップ</td><td>本人</td><td>本人（PC変更時）</td><td><code>…_BACKUP_….json</code>、<code>…_LATEST.json</code></td></tr>
 </table>
 <p>ファイルを開いて編集しないでください。各ファイルには検証値が入っており、1文字でも変わると読み込み時に拒否されます。</p>
@@ -72,7 +71,7 @@
   <li>パスワード <code>jkm</code> → <span class="ui">お名前</span> を入力（最初の一度だけ）→「どの作業をしますか？」の <span class="ui">レビュアー</span> カード → <span class="ui">新規CSAを作成</span>。作業中のホテルがある場合は、先に <span class="ui">＋ 新しく始める・受け取ったファイルを開く</span> を押すとカードが表示されます。</li>
   <li>ホテル名を入力し、サービス区分 <strong>Full</strong>（240項目）または <strong>Focus</strong>（145項目）を選んで <span class="ui">作成</span>。</li>
   <li><strong>または</strong> レビュアーカードの <span class="ui">またはAuditBoardエクスポートから開始</span>: AuditBoardからダウンロードした監査Excel（.xlsx）を入れると、Full/Focusとホテル名が自動入力され、各項目にAuditBoard IDが紐付きます。作成前に一致した項目数と一致しない行が表示されます。既存のワークスペースには「割当」メニューの <span class="ui">AuditBoard IDを紐付け</span> でIDのみ追加できます（入力内容は変わりません）。</li>
-  <li>上部に黄色の案内が出たら <span class="ui">バックアップ先を指定</span> を押し、<strong>OneDrive内のフォルダ</strong>（例: <code>OneDrive › Finance › CSA 2026 Backup</code>）を選びます。<a href="#safety">7章</a>参照。</li>
+  <li>上部に黄色の案内が出たら <span class="ui">バックアップ先を指定</span> を押し、<strong>OneDrive内のフォルダ</strong>（例: <code>OneDrive › Finance › CSA 2026 Backup</code>）を選びます。<a href="#safety">6章</a>参照。</li>
 </ol>
 <h3>3-2. セクション割当と割当ファイル</h3>
 <div class="note"><strong>スケジュール</strong>: 「割当」メニューの <span class="ui">スケジュール</span> に段階別の締切日（CSA配布 → 項目作成 → 証憑提出 → 一次レビュー → Managerインタビュー → DOF・ADOFレビュー → AuditBoard最終提出）を入れると、締切7日前から全員の画面上部に <code>次の予定（D-3）</code> のような案内が表示され、過ぎると警告になります。完了した段階は完了日を入れてください。概要にはスケジュール表と <span class="ui">日付別の進捗</span>（1日1行自動集計）が表示されます。</div>
@@ -113,7 +112,7 @@
 <h3>3-7. 確定と最終結果ファイル</h3>
 <ol class="steps">
   <li>全項目に結果があり、レビュー完了（または入力完了）になると、<span class="ui">マージ・確定</span> メニューの <span class="ui">確定して最終結果を発行</span> が押せるようになります。押せない場合は残りの項目が下に表示されます。</li>
-  <li>発行された <code>…_FINAL_v1_….json</code> をHotel DOFとArea / Regional DOFに送ります。</li>
+  <li>発行された <code>…_FINAL_v1_….json</code> をHotel DOFに送ります。</li>
   <li>確定後に内容を修正すると確定は自動で解除されます（上部に案内表示）。再確定すると <strong>v2</strong> が発行され、受け取った側では最新版が標準で表示されます。入力完了の表示やロック解除だけでは確定は解除されません。</li>
 </ol>
 <h3>3-8. レポートとExcel</h3>
@@ -174,23 +173,8 @@
 <p>この画面では何も変更できません。修正が必要な場合はレビュアーに依頼してください。</p>
 </section>
 
-<section id="regional">
-<h2>6. Area / Regional DOF</h2>
-<p class="note"><strong>現在使用停止中（v0.5.2〜）</strong>: ホテル間の情報が見えることへの懸念から、Area / Regional 集計をいったん停止しています（パスワード <code>apac</code> と集計リンクは使えません／表示されません）。現在は各ホテルが自分のPCだけで管理します。以下は再開時の使い方です。</p>
-<ol class="steps">
-  <li>各ホテルのレビュアーから最終結果ファイルを受け取ります。</li>
-  <li>新アドレス: 開始画面下の <span class="ui">📊 Area / Regional 集計へ</span> → パスワード <code>apac</code>（旧アドレスはパスワード画面で <code>apac</code>）。</li>
-  <li><span class="ui">最終結果ファイルの読み込み</span> に複数ホテルのファイルをまとめてドロップします。同じホテルは最新版のみ集計し、旧版は履歴として残ります。</li>
-  <li><span class="ui">ホテル別</span>: ホテルごとのスコア・Key/HR/MR・No・Hold・AuditBoard入力率。ホテル名を押すとそのホテルのDOFレポートが開きます。</li>
-  <li><span class="ui">セクション・ヒートマップ</span>: ホテル×セクションのスコア（Full・Focus混在時、Focusにないセクションは空欄）。</li>
-  <li><span class="ui">全Findings</span>: 全ホテルのNo項目と改善計画。完了予定日を過ぎたものは⚠で強調されます。</li>
-  <li><span class="ui">集計をExcel出力</span>: ホテル概要・ヒートマップ・Findingsの3シート。</li>
-</ol>
-<p>同じバージョン番号で内容の異なるファイルが届くと⚠が付きます。該当ホテルのレビュアーに確認してください。<span class="ui">一覧から削除</span> はこの集計画面から外すだけで、ホテルのデータには影響しません。</p>
-</section>
-
 <section id="safety">
-<h2>7. データの安全 — バックアップと復元</h2>
+<h2>6. データの安全 — バックアップと復元</h2>
 <table>
   <tr><th>仕組み</th><th>内容</th><th>場所</th></tr>
   <tr><td>自動保存</td><td>入力するたびにブラウザに保存し、保存直後に読み直して確認。直前の保存データも保管。</td><td>自動</td></tr>
@@ -217,14 +201,14 @@
 </section>
 
 <section id="faq">
-<h2>8. よくある質問・エラーメッセージ</h2>
+<h2>7. よくある質問・エラーメッセージ</h2>
 <table>
   <tr><th>メッセージ / 状況</th><th>意味と対応</th></tr>
   <tr><td>別のホテル（または別のワークスペース）のファイルです</td><td>他ホテルまたは別のワークスペースで作られたファイルです。送信者とホテルを確認してください。同じホテルでもレビュアーがワークスペースを作り直した場合は、新しい割当ファイルが必要です。</td></tr>
   <tr><td>Full/Focusまたは年度が異なります</td><td>サービス区分または年度が合わないファイルです。</td></tr>
   <tr><td>ファイル内容が変更または破損しています</td><td>ファイルを開いて編集したか、送付中に破損しました。元のファイルを再度受け取ってください。</td></tr>
   <tr><td>CSAファイルではありません（CPAファイル等）</td><td>CPAダッシュボードのファイルや別のJSONです。</td></tr>
-  <tr><td>この画面では開けないファイル種類です</td><td>例: レビュアー画面にレビュー結果ファイル、集計画面に提出ファイル。2章のファイル表を確認してください。</td></tr>
+  <tr><td>この画面では開けないファイル種類です</td><td>例: レビュアー画面にレビュー結果ファイル。2章のファイル表を確認してください。</td></tr>
   <tr><td>新しいバージョンで作成されたファイルです</td><td>ページを再読み込みして最新のアプリで開き直し、再度読み込んでください。</td></tr>
   <tr><td>このPCに同じワークスペースがレビュアーとして既にあります</td><td>レビュアーのPCで割当ファイルを開きました。割当ファイルは作成者のPCで開きます。</td></tr>
   <tr><td>このタブは閲覧のみです</td><td>同じワークスペースが別のタブ（ウィンドウ）で開いています。そちらを閉じて <span class="ui">編集モードに切替</span>。</td></tr>
@@ -235,7 +219,7 @@
 </section>
 
 <section id="terms">
-<h2>9. ステータスと用語</h2>
+<h2>8. ステータスと用語</h2>
 <table>
   <tr><th>ステータス</th><th>意味</th></tr>
   <tr><td>未作成</td><td>まだ何も入力していない</td></tr>

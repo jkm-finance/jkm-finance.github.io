@@ -12,7 +12,7 @@
 <body>
 <header><div class="in">
   <h1><span class="badge">CSA</span>CSA 2026 Self Assessment — User Guide</h1>
-  <p>JKM hotel controls self assessment dashboard · Preparer · Reviewer (Manager) · Hotel DOF · Area / Regional DOF</p>
+  <p>JKM hotel controls self assessment dashboard · Preparer · Reviewer (Manager) · Hotel DOF</p>
   <div class="langs"><a href="ko.html">한국어</a><a href="en.html">English</a><a href="ja.html">日本語</a><a href="../">← Back to dashboard</a></div>
 </div></header>
 
@@ -23,7 +23,6 @@
   <li><a href="#reviewer">Reviewer (Manager)</a></li>
   <li><a href="#preparer">Preparer</a></li>
   <li><a href="#dof">Hotel DOF</a></li>
-  <li><a href="#regional">Area / Regional DOF</a></li>
   <li><a href="#safety">Keeping data safe — backup and restore</a></li>
   <li><a href="#faq">FAQ and error messages</a></li>
   <li><a href="#terms">Statuses and terms</a></li>
@@ -36,7 +35,7 @@
 <ul>
   <li><strong>Address</strong>: <code>https://jkm-csa.pages.dev/</code> (company email sign-in — enter the code sent by email the first time and after a while). Opening the old address <code>https://jkm-finance.github.io/csa/</code> forwards to the new one (if that browser still has data that was not moved, the move page opens first).</li>
   <li><strong>Browser</strong>: use <strong>Edge</strong> (or Chrome) on your work PC, in a <strong>normal window</strong>. Do not use InPrivate / Incognito: data may be lost when the window closes.</li>
-  <li><strong>Password</strong>: at the new address hotel work (preparer, reviewer, Hotel DOF) has no password (the email sign-in replaces it). Area / Regional DOF consolidation (<code>apac</code>) is currently switched off (section 6). At the old address: <code>jkm</code> for hotel work, <code>apac</code> for consolidation (once per tab). “Password <code>jkm</code>” in the steps below applies to the old address only.</li>
+  <li><strong>Password</strong>: at the new address hotel work (preparer, reviewer, Hotel DOF) has no password (the email sign-in replaces it). At the old address the hotel-work password is <code>jkm</code> (once per tab). “Password <code>jkm</code>” in the steps below applies to the old address only.</li>
   <li><strong>If you worked at the old address</strong>: browsers keep storage per address, so it does not appear at the new one automatically. On the PC where you worked, sign in once at the new address, then open <code>https://jkm-finance.github.io/csa/move.html</code> → <span class="ui">Move my data to the new address</span>. Data at the old address is not deleted and workspaces already at the new address are not changed. Choose the auto-backup folder once more at the new address.</li>
   <li><strong>Name</strong>: type your name in <span class="ui">Your name</span> on the start screen. It is recorded in the change history. Preparers must type the name <strong>exactly</strong> as the reviewer wrote it in the assignment (e.g. <code>Irene Kim</code>).</li>
   <li><strong>Language</strong>: switch with <span class="ui">KO</span> <span class="ui">EN</span> <span class="ui">JA</span>. Items are shown translated; click <span class="ui">Show English original</span> to see the original. Enter into AuditBoard based on the English original.</li>
@@ -50,14 +49,14 @@
 <div class="flow">
   <span>① Reviewer: New CSA</span><i>→</i><span>② Send assignment file</span><i>→</i><span>③ Preparers: enter &amp; submit sections</span><i>→</i>
   <span>④ Reviewer: merge &amp; review</span><i>→</i><span>⑤ Send review results (fix returns)</span><i>→</i><span>⑥ Enter in AuditBoard &amp; lock</span><i>→</i>
-  <span>⑦ Finalize &amp; final file</span><i>→</i><span>⑧ Hotel DOF view · Area/Regional consolidation</span>
+  <span>⑦ Finalize &amp; final file</span><i>→</i><span>⑧ Hotel DOF view</span>
 </div>
 <table>
   <tr><th>File</th><th>Made by</th><th>Sent to</th><th>Example name</th></tr>
   <tr><td>Assignment file</td><td>Reviewer</td><td>Preparers</td><td><code>CSA2026_Conrad_Seoul_Full_ASSIGN_v1_….json</code></td></tr>
   <tr><td>Submission file</td><td>Preparer</td><td>Reviewer</td><td><code>…_SUBMIT_AP_Irene_Kim_….json</code></td></tr>
   <tr><td>Review file</td><td>Reviewer</td><td>Preparers</td><td><code>…_REVIEW_….json</code></td></tr>
-  <tr><td>Final result file</td><td>Reviewer</td><td>Hotel DOF, Area / Regional DOF</td><td><code>…_FINAL_v1_….json</code></td></tr>
+  <tr><td>Final result file</td><td>Reviewer</td><td>Hotel DOF</td><td><code>…_FINAL_v1_….json</code></td></tr>
   <tr><td>Full backup file</td><td>You</td><td>You (when changing PC)</td><td><code>…_BACKUP_….json</code>, <code>…_LATEST.json</code></td></tr>
 </table>
 <p>Never open and edit these files. Each file carries a check value; if even one character changes, the file is refused.</p>
@@ -72,7 +71,7 @@
   <li>Password <code>jkm</code> → type <span class="ui">Your name</span> (asked only once) → under “What are you doing?” the <span class="ui">Reviewer</span> card → <span class="ui">Create a new CSA</span>. If you already have hotels in progress, click <span class="ui">＋ Start new · open a file you received</span> first to see the cards.</li>
   <li>Enter the hotel name, choose service type <strong>Full</strong> (240 items) or <strong>Focus</strong> (145 items), then <span class="ui">Create</span>.</li>
   <li><strong>Or</strong> on the Reviewer card, <span class="ui">or start from an AuditBoard export</span>: drop the audit Excel (.xlsx) downloaded from AuditBoard. Full/Focus and the hotel name are filled in and every item gets its AuditBoard ID. Before creating, you see how many items matched and any rows that did not. For an existing workspace, use <span class="ui">Link AuditBoard IDs</span> on the Assign menu (entries are not changed).</li>
-  <li>When the yellow notice appears, click <span class="ui">Choose backup folder</span> and pick a folder <strong>inside OneDrive</strong> (e.g. <code>OneDrive › Finance › CSA 2026 Backup</code>). See <a href="#safety">section 7</a>.</li>
+  <li>When the yellow notice appears, click <span class="ui">Choose backup folder</span> and pick a folder <strong>inside OneDrive</strong> (e.g. <code>OneDrive › Finance › CSA 2026 Backup</code>). See <a href="#safety">section 6</a>.</li>
 </ol>
 <h3>3-2. Assign sections and send the assignment file</h3>
 <div class="note"><strong>Schedule</strong>: on the Assign menu under <span class="ui">Schedule</span>, enter a due date per stage (Distribute CSA → Draft items → Submit evidence → First review → Manager interview → DOF/ADOF review → Final submission in AuditBoard). From 7 days before, everyone sees e.g. <code>Next … (D-3)</code> at the top; after the date it becomes a warning. Enter the done date when a stage is finished. The overview shows the schedule and <span class="ui">Progress by date</span> (one row per day, automatic).</div>
@@ -113,7 +112,7 @@
 <h3>3-7. Finalize and issue the final result file</h3>
 <ol class="steps">
   <li>When every item has a result and is Approved (or Entered), <span class="ui">Finalize and issue final file</span> on the <span class="ui">Merge &amp; finalize</span> menu becomes available. If it is greyed out, the remaining items are listed below it.</li>
-  <li>Send the <code>…_FINAL_v1_….json</code> file to the Hotel DOF and the Area / Regional DOF.</li>
+  <li>Send the <code>…_FINAL_v1_….json</code> file to the Hotel DOF.</li>
   <li>Changing content after finalizing clears the finalization (a notice appears at the top). Finalizing again issues <strong>v2</strong>; recipients see the highest version by default. Marking items entered or unlocking alone does not clear finalization.</li>
 </ol>
 <h3>3-8. Report and Excel</h3>
@@ -174,23 +173,8 @@
 <p>Nothing can be changed here. Ask the reviewer if a correction is needed.</p>
 </section>
 
-<section id="regional">
-<h2>6. Area / Regional DOF</h2>
-<p class="note"><strong>Currently switched off (from v0.5.2)</strong>: because of concerns about hotels seeing each other's information, Area / Regional consolidation is turned off for now (the <code>apac</code> password and the consolidation link do not work / are not shown). Each hotel manages its data on its own PC. The steps below apply when it is turned back on.</p>
-<ol class="steps">
-  <li>Receive final result files from each hotel's reviewer.</li>
-  <li>New address: <span class="ui">📊 Area / Regional consolidation</span> at the bottom of the start screen → password <code>apac</code> (old address: <code>apac</code> on the password screen).</li>
-  <li>Drop several hotels' files into <span class="ui">Load final result files</span>. For each hotel only the highest version is counted; older versions are kept as history.</li>
-  <li><span class="ui">Hotels</span>: score, Key/HR/MR, No, Hold and AuditBoard entry rate per hotel. Click a hotel name to open its DOF report.</li>
-  <li><span class="ui">Section heatmap</span>: hotel × section scores (with Full and Focus mixed, sections Focus does not have are blank).</li>
-  <li><span class="ui">All findings</span>: every No item with its remediation across hotels; overdue due dates are marked ⚠.</li>
-  <li><span class="ui">Export consolidated Excel</span>: three sheets — hotel summary, heatmap, findings.</li>
-</ol>
-<p>A file with the same version number but different content is flagged ⚠ — please check with that hotel's reviewer. <span class="ui">Remove</span> only removes a hotel from this consolidation view; the hotel's own data is not affected.</p>
-</section>
-
 <section id="safety">
-<h2>7. Keeping data safe — backup and restore</h2>
+<h2>6. Keeping data safe — backup and restore</h2>
 <table>
   <tr><th>Safeguard</th><th>What it does</th><th>Where</th></tr>
   <tr><td>Autosave</td><td>Saves to the browser as you type, reads it back to verify, and keeps the previous saved copy.</td><td>Automatic</td></tr>
@@ -217,14 +201,14 @@
 </section>
 
 <section id="faq">
-<h2>8. FAQ and error messages</h2>
+<h2>7. FAQ and error messages</h2>
 <table>
   <tr><th>Message / situation</th><th>Meaning and action</th></tr>
   <tr><td>This file belongs to another hotel (or workspace)</td><td>The file was made in another hotel's or another workspace. Check the sender and hotel. If the reviewer created a new workspace for the same hotel, ask for a new assignment file.</td></tr>
   <tr><td>Full/Focus or year does not match</td><td>The service type or year of the file is different.</td></tr>
   <tr><td>File content was changed or damaged</td><td>The file was edited or damaged in transit. Get the original file again.</td></tr>
   <tr><td>Not a CSA file (e.g. a CPA file)</td><td>A CPA dashboard file or some other JSON.</td></tr>
-  <tr><td>This file type cannot be opened here</td><td>e.g. a review file on the reviewer screen, or a submission in consolidation mode. See the file table in section 2.</td></tr>
+  <tr><td>This file type cannot be opened here</td><td>e.g. a review file on the reviewer screen. See the file table in section 2.</td></tr>
   <tr><td>Made by a newer version. Reload the page.</td><td>Reload to get the latest app, then load the file again.</td></tr>
   <tr><td>This PC already has this workspace as reviewer</td><td>The assignment file was opened on the reviewer's PC. Open it on the preparer's PC.</td></tr>
   <tr><td>This tab is read-only</td><td>The workspace is open in another tab or window. Close it and click <span class="ui">Switch to editing</span>.</td></tr>
@@ -235,7 +219,7 @@
 </section>
 
 <section id="terms">
-<h2>9. Statuses and terms</h2>
+<h2>8. Statuses and terms</h2>
 <table>
   <tr><th>Status</th><th>Meaning</th></tr>
   <tr><td>Not started</td><td>Nothing entered yet</td></tr>
