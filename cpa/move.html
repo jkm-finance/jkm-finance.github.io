@@ -105,6 +105,23 @@ function collectSnaps(dbName){
     };
   });
 }
+function _cpaDataSig(){   /* signature of the CPA data saved in this browser at this address ('' = none) */
+  var B=['cpa2026v2','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_ts','cpa_gen_prep',
+    'cpa2027','cpa2027_prep','cpa2027_prep_types','cpa2027_prep_remarks','cpa2027_ts','cpa2027_gen_prep','cpa2027_prior','cpa2027_csa'];
+  var ks=[];
+  try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&B.some(function(b){return k.indexOf(b+'__')===0;}))ks.push(k);}}catch(e){return '';}
+  ks.sort();
+  var t='';
+  ks.forEach(function(k){
+    var v=localStorage.getItem(k),has=false;
+    try{var o=JSON.parse(v);has=!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).some(function(x){if(x==='hotel')return false;var y=o[x];return y&&typeof y==='object'?Object.keys(y).length>0:!!y;});}catch(e){has=!!v;}
+    if(has)t+=k+'\u0001'+v+'\u0002';
+  });
+  if(!t)return '';
+  var h=5381;for(var j=0;j<t.length;j++)h=((h<<5)+h+t.charCodeAt(j))|0;
+  return (h>>>0).toString(36)+'.'+t.length;
+}
+var MOVE_SIG=_cpaDataSig();
 var LS=collectLS(),SNAPS=[],SNAPS27=[],main=document.getElementById('main');
 function hotels(){var s={};Object.keys(LS).forEach(function(k){if(parseDataKey(k)&&hasContent(LS[k]))s[hotelName(k,LS[k])]=1;});return Object.keys(s).sort();}
 function payload(){return {format:'cpa-origin-move',v:1,from:location.origin,t:Date.now(),view:VIEW,ls:LS,snaps:SNAPS,snaps27:SNAPS27};}
@@ -128,7 +145,7 @@ window.addEventListener('message',function(e){
   var d=e.data;if(!isObj(d))return;
   if(d.type==='cpa-move-ready'&&!sent){sent=true;win.postMessage({type:'cpa-move-data',payload:payload()},NEW_ORIGIN);}
   else if(d.type==='cpa-move-done'){
-    try{localStorage.setItem('cpa_moved_to',JSON.stringify({t:Date.now(),to:NEW_BASE,counts:d.counts}));}catch(x){}
+    try{localStorage.setItem('cpa_moved_to',JSON.stringify({t:Date.now(),to:NEW_BASE,counts:d.counts,sig:MOVE_SIG}));}catch(x){}   /* the dashboard then forwards straight to the new address */
     status('ok','✔ '+tr('done'));
   }
   else if(d.type==='cpa-move-failed'){sent=false;status('bad',tr('failed')+(d.error||''));}
