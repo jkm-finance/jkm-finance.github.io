@@ -601,7 +601,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v22';
+var APP_VERSION='2027.v23';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -5571,6 +5571,9 @@ function _rqApply(){
   if(viewMode==='prep')buildPrepView();
   if(curId)updPrepInline(curId);
 }
+/* 2027.v23: after a reload the Prep tab is drawn before this block runs, so its ✉ button showed the raw key (rqBtn).
+   Draw it again now that the labels exist. */
+if(typeof viewMode!=='undefined'&&viewMode==='prep'&&currentHotel){try{buildPrepView();}catch(e){}}
 </script>
 <!--/REQ-->
 <!--AGG-->
