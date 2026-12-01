@@ -601,7 +601,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v18';
+var APP_VERSION='2027.v19';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -1822,6 +1822,7 @@ function buildPrepView(){
     +'<div class="prep-title">'+titleTxt+(hotelVal?' — '+esc(hotelVal):'')+(periodVal?' ('+esc(periodVal)+')':'')+'</div>'
     +'<div class="prep-total">'+readyTxt+'</div>'
     +(READ_ONLY?'':'<button class="btn" id="csa-btn" onclick="_csPick()" title="'+esc(_ui('csTip'))+'" style="padding:5px 12px;font-size:12px;background:#2f6f73;color:#fff;border:none">'+esc(_hasCsa()?_ui('csBtnOn'):_ui('csBtn'))+'</button>')
+    +(READ_ONLY?'':'<button class="btn" id="rq-btn" onclick="_rqOpen()" title="'+esc(_ui('rqTip'))+'" style="padding:5px 12px;font-size:12px;background:#1B2A41;color:#fff;border:none">'+esc(_ui('rqBtn'))+'</button>')
     +'<button class="btn btn-g" onclick="window.print()" style="padding:5px 12px;font-size:12px">&#128438; '+(lang==='ko'?'인쇄':'Print')+'</button>'
     +'<button class="btn" onclick="resetPrepChecks()" style="padding:5px 12px;font-size:12px;background:#9C4B3E;color:#fff;border:none">&#8635; '+(lang==='ko'?'초기화':'Reset')+'</button>'
     +'</div>'
@@ -4968,7 +4969,7 @@ var _bkTxt={
     snapH:'복원 지점 (이 브라우저, 현재 호텔)',snapNone:'아직 복원 지점이 없습니다.',restore:'복원',close:'닫기',
     restoreQ:'이 시점으로 되돌릴까요? 현재 상태도 복원 지점으로 먼저 저장됩니다.',restored:'복원 완료',
     unsupported:'이 브라우저는 폴더 자동 저장을 지원하지 않습니다. Edge 또는 Chrome에서 열어 주세요.',
-    r:{auto:'자동','before-import':'Import 직전','before-reset':'Reset 직전','before-restore':'복원 직전','before-recovery':'예전 데이터 복구 직전','before-prior':'작년 결과 불러오기 직전'},
+    r:{auto:'자동','before-import':'Import 직전','before-reset':'Reset 직전','before-restore':'복원 직전','before-recovery':'예전 데이터 복구 직전','before-prior':'작년 결과 불러오기 직전','before-csa':'CSA 결과 올리기 직전','before-prep-reply':'호텔 회신 PDF 불러오기 직전'},
     cnt:function(a,b){return '결과 '+a+'건 · Test sheet '+b+'개';}},
   en:{title:'🛟 Backup / Restore',fileH:'Auto file backup',
     fileDesc:'<b>…_LATEST.json</b> (always newest) and a dated file are written to the chosen folder whenever data changes (dated files and restore points are kept for the last 30 days).To restore, load that file with Import. Choosing a OneDrive folder keeps it safe even if browser data is cleared.',
@@ -4977,7 +4978,7 @@ var _bkTxt={
     snapH:'Restore points (this browser, current hotel)',snapNone:'No restore points yet.',restore:'Restore',close:'Close',
     restoreQ:'Restore to this point? The current state is saved as a restore point first.',restored:'Restored',
     unsupported:'This browser cannot auto-save to a folder. Please open the dashboard in Edge or Chrome.',
-    r:{auto:'Auto','before-import':'Before import','before-reset':'Before reset','before-restore':'Before restore','before-recovery':'Before legacy recovery','before-prior':'Before loading last year'},
+    r:{auto:'Auto','before-import':'Before import','before-reset':'Before reset','before-restore':'Before restore','before-recovery':'Before legacy recovery','before-prior':'Before loading last year','before-csa':'Before CSA upload','before-prep-reply':'Before loading the hotel reply PDF'},
     cnt:function(a,b){return a+' results · '+b+' test sheets';}},
   ja:{title:'🛟 バックアップ / 復元',fileH:'自動ファイルバックアップ',
     fileDesc:'選択したフォルダに <b>…_LATEST.json</b>（常に最新）と日付別ファイルが変更のたびに自動保存されます（日付別ファイルと復元ポイントは直近30日分のみ保管）。復元は上部の Import でそのファイルを読み込みます。OneDrive フォルダを選ぶとブラウザのデータが消えても安全です。',
@@ -4986,7 +4987,7 @@ var _bkTxt={
     snapH:'復元ポイント（このブラウザ・現在のホテル）',snapNone:'復元ポイントはまだありません。',restore:'復元',close:'閉じる',
     restoreQ:'この時点に戻しますか？現在の状態も先に復元ポイントとして保存されます。',restored:'復元しました',
     unsupported:'このブラウザはフォルダへの自動保存に対応していません。Edge または Chrome で開いてください。',
-    r:{auto:'自動','before-import':'Import 直前','before-reset':'Reset 直前','before-restore':'復元直前','before-recovery':'旧データ復旧直前','before-prior':'前年結果の読込直前'},
+    r:{auto:'自動','before-import':'Import 直前','before-reset':'Reset 直前','before-restore':'復元直前','before-recovery':'旧データ復旧直前','before-prior':'前年結果の読込直前','before-csa':'CSA 結果アップロード直前','before-prep-reply':'ホテル返信 PDF の読込直前'},
     cnt:function(a,b){return '結果 '+a+'件 · Test sheet '+b+'件';}}
 };
 function _bkT(){return _bkTxt[lang]||_bkTxt.en;}
@@ -5120,6 +5121,352 @@ window.addEventListener('beforeunload',function(e){
   </div>
 </div>
 
+<!--REQ-->
+<script>
+/* 2027.v19 Pre-audit document request.
+   ✉ in the Prep tab builds a request PDF (English) in which the hotel picks DocMX / File / Paper for each document
+   and can add a remark, and an Outlook draft (.eml, X-Unsent) with that PDF attached. The hotel's filled-in PDF can be
+   read back: its choices replace the Doc-mx / File / Paper marks and its remarks are added to the Prep remarks.
+   pdf-lib is loaded from a CDN only when one of these buttons is used (pinned version + SRI). */
+Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목록을 PDF로 만들어 호텔에 보낼 메일을 만듭니다',
+  rqTitle:'✉ 호텔에 자료 요청',rqSub:'준비 서류 목록을 PDF로 만들어 메일에 첨부합니다. 호텔은 PDF에서 항목마다 DocMX / File / Paper 중 하나를 고르고, 저장해서 회신합니다. (PDF와 메일 내용은 영어로 만들어집니다)',
+  rqScope:'보낼 항목',rqPend:'아직 준비 안 된 항목만 ({n}개)',rqAll:'전체 ({n}개)',rqDue:'회신 기한 (선택)',rqTo:'받는 사람 이메일 (선택, 여러 명은 ; 로 구분)',
+  rqEml:'✉ Outlook 메일 만들기',rqPdf:'⇓ PDF만 저장',rqClose:'닫기',
+  rqEmlDone:'메일 파일(.eml)을 내려받았습니다. 그 파일을 열면 PDF가 첨부된 Outlook 새 메일이 열립니다. 받는 사람과 내용을 확인하고 보내기를 누르세요. 새 메일로 열리지 않으면 「⇓ PDF만 저장」으로 받아 직접 첨부하세요.',
+  rqPdfDone:'PDF를 내려받았습니다. 메일에 첨부해 보내세요.',
+  rqReplyH:'호텔이 회신한 PDF를 받았다면',rqReply:'📥 회신 PDF 불러오기',
+  rqLoading:'PDF를 만드는 중…',rqLibErr:'PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.',rqNone:'보낼 항목이 없습니다.',
+  rqReadErr:'PDF를 읽지 못했습니다: ',rqNotOurs:'이 대시보드에서 만든 자료 요청 PDF가 아닙니다.',rqWrongSvc:'이 PDF는 {f} 문항입니다. 지금 호텔은 {v}라서 불러올 수 없습니다.',
+  rqCheck:'호텔 회신 확인',rqPdfHotel:'PDF의 호텔',rqHotelDiff:'PDF의 호텔명이 지금 호텔({h})과 다릅니다. 맞는 호텔인지 확인하세요.',
+  rqAnswered:'형태를 고른 항목',rqRemarks:'Remark를 쓴 항목',rqUnans:'고르지 않은 항목',
+  rqApplyNote:'적용하면 Prep 탭의 Doc-mx / File / Paper 표시가 호텔이 고른 것으로 바뀌고, 호텔의 Remark는 기존 Remark 뒤에 붙습니다.',
+  rqApply:'적용',rqDone:'호텔 회신을 {n}개 항목에 반영했습니다.',rqNothing:'호텔이 고르거나 적은 항목이 없습니다.'});
+Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hotel with the document list as a PDF',
+  rqTitle:'✉ Request documents from the hotel',rqSub:'The document list is made into a PDF and attached to an email. In the PDF the hotel picks DocMX / File / Paper for each document, saves it and sends it back.',
+  rqScope:'Items to send',rqPend:'Only items not yet ready ({n})',rqAll:'All items ({n})',rqDue:'Reply by (optional)',rqTo:'To (optional; separate several with ;)',
+  rqEml:'✉ Create Outlook email',rqPdf:'⇓ Save PDF only',rqClose:'Close',
+  rqEmlDone:'The email file (.eml) was downloaded. Open it and a new Outlook email opens with the PDF attached. Check the recipients and text, then click Send. If it does not open as a new email, use “⇓ Save PDF only” and attach the PDF yourself.',
+  rqPdfDone:'The PDF was downloaded. Attach it to your email.',
+  rqReplyH:'Received the hotel’s reply PDF?',rqReply:'📥 Load reply PDF',
+  rqLoading:'Making the PDF…',rqLibErr:'The PDF tool could not be loaded. Check the internet connection and try again.',rqNone:'There are no items to send.',
+  rqReadErr:'The PDF could not be read: ',rqNotOurs:'This is not a request PDF made by this dashboard.',rqWrongSvc:'This PDF has {f} items. The current hotel is {v}, so it cannot be loaded.',
+  rqCheck:'Check the hotel’s reply',rqPdfHotel:'Hotel in the PDF',rqHotelDiff:'The hotel name in the PDF differs from the current hotel ({h}). Make sure it is the right hotel.',
+  rqAnswered:'Items with a choice',rqRemarks:'Items with a remark',rqUnans:'Items without a choice',
+  rqApplyNote:'Apply sets the Doc-mx / File / Paper marks in the Prep tab to the hotel’s choices and adds the hotel’s remarks after your remarks.',
+  rqApply:'Apply',rqDone:'The hotel’s reply was applied to {n} items.',rqNothing:'The hotel did not choose or write anything.'});
+Object.assign(_UI.ja,{rqBtn:'✉ 資料依頼メール',rqTip:'準備書類リストを PDF にしてホテルに送るメールを作ります',
+  rqTitle:'✉ ホテルへの資料依頼',rqSub:'準備書類リストを PDF にしてメールに添付します。ホテルは PDF で書類ごとに DocMX / File / Paper のどれかを選び、保存して返信します。（PDF とメールは英語で作成されます）',
+  rqScope:'送る項目',rqPend:'まだ準備できていない項目のみ（{n} 件）',rqAll:'すべて（{n} 件）',rqDue:'返信期限（任意）',rqTo:'宛先メール（任意、複数は ; で区切る）',
+  rqEml:'✉ Outlook メールを作成',rqPdf:'⇓ PDF のみ保存',rqClose:'閉じる',
+  rqEmlDone:'メールファイル（.eml）をダウンロードしました。開くと PDF が添付された Outlook の新規メールが開きます。宛先と本文を確認して送信してください。新規メールとして開かない場合は「⇓ PDF のみ保存」で PDF を保存し、手動で添付してください。',
+  rqPdfDone:'PDF をダウンロードしました。メールに添付して送ってください。',
+  rqReplyH:'ホテルから返信 PDF を受け取ったら',rqReply:'📥 返信 PDF を読み込む',
+  rqLoading:'PDF を作成中…',rqLibErr:'PDF ツールを読み込めませんでした。インターネット接続を確認して、もう一度押してください。',rqNone:'送る項目がありません。',
+  rqReadErr:'PDF を読み込めませんでした: ',rqNotOurs:'このダッシュボードで作った資料依頼 PDF ではありません。',rqWrongSvc:'この PDF は {f} の項目です。現在のホテルは {v} のため読み込めません。',
+  rqCheck:'ホテルの返信を確認',rqPdfHotel:'PDF のホテル',rqHotelDiff:'PDF のホテル名が現在のホテル（{h}）と異なります。正しいホテルか確認してください。',
+  rqAnswered:'受け取り方を選んだ項目',rqRemarks:'Remark を書いた項目',rqUnans:'選んでいない項目',
+  rqApplyNote:'適用すると、Prep タブの Doc-mx / File / Paper の表示がホテルの選択に変わり、ホテルの Remark は既存の Remark の後ろに追加されます。',
+  rqApply:'適用',rqDone:'ホテルの返信を {n} 項目に反映しました。',rqNothing:'ホテルが選択・記入した項目はありません。'});
+
+var _RQ_LIB=['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js','https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'];
+var _RQ_SRI='sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI';
+var _RQ_OPT=['DocMX','File','Paper'],_RQ_T={DocMX:'dmx',File:'file',Paper:'paper'};
+var _rqLibP=null,_rqPending=null;
+function _rqLib(){
+  if(window.PDFLib)return Promise.resolve(window.PDFLib);
+  if(_rqLibP)return _rqLibP;
+  _rqLibP=new Promise(function(res,rej){
+    var i=0;
+    (function next(){
+      if(i>=_RQ_LIB.length){_rqLibP=null;rej(new Error('lib'));return;}
+      var s=document.createElement('script');s.src=_RQ_LIB[i++];s.integrity=_RQ_SRI;s.crossOrigin='anonymous';
+      s.onload=function(){if(window.PDFLib)res(window.PDFLib);else next();};
+      s.onerror=function(){if(s.parentNode)s.parentNode.removeChild(s);next();};
+      document.head.appendChild(s);
+    })();
+  });
+  return _rqLibP;
+}
+/* the PDF uses the standard Helvetica font, which only has Latin characters */
+function _rqTx(s){
+  s=String(s==null?'':s).replace(/[\r\n\t]+/g,' ');
+  try{s=s.normalize('NFKD').replace(/[̀-ͯ]/g,'');}catch(e){}
+  s=s.replace(/[‘’‚′]/g,"'").replace(/[“”„″]/g,'"').replace(/[–—−]/g,'-')
+     .replace(/…/g,'...').replace(/[•·・]/g,'-').replace(/→/g,'->').replace(/≥/g,'>=').replace(/≤/g,'<=');
+  return s.replace(/[^\x20-\x7E\xA0-\xFF]/g,'?').replace(/\s+/g,' ').trim();
+}
+function _rqDate(v){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return '';
+  var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return (+m[3])+' '+M[+m[2]-1]+' '+m[1];
+}
+function _rqFile(){
+  var h=_rqTx(currentHotel).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'Hotel';
+  return 'CPA_Document_Request_'+h;
+}
+/* rows of the request: the general documents, then every item that has a prep document */
+function _rqItems(scope){
+  var out=[],pd=getPrepData();
+  getGeneralPrep().forEach(function(g,k){
+    if(scope!=='all'&&generalPrepChecks[g.id])return;
+    out.push({id:g.id,no:'G'+(k+1),sec:'General',text:g.en,period:g.period||'',ref:g.docmxRef||'',pre:''});
+  });
+  getAuditData().forEach(function(it){
+    var d=pd[it.id];if(!d||!d.en)return;
+    if(scope!=='all'&&prepChecks[it.id])return;
+    var t=prepTypes[it.id]||[];
+    var pre=t.length===1?({dmx:'DocMX',file:'File',paper:'Paper'})[t[0]]||'':'';
+    out.push({id:String(it.id),no:String(dispId(it.id)),sec:it.section,text:d.en,period:d.period||'',ref:d.docmxRef||'',pre:pre});
+  });
+  return out;
+}
+function _rqWrap(t,font,size,w){
+  var lines=[],cur='';
+  t.split(' ').forEach(function(wd){
+    while(font.widthOfTextAtSize(wd,size)>w&&wd.length>1){
+      var k=wd.length;while(k>1&&font.widthOfTextAtSize(wd.slice(0,k),size)>w)k--;
+      if(cur){lines.push(cur);cur='';}
+      lines.push(wd.slice(0,k));wd=wd.slice(k);
+    }
+    var c=cur?cur+' '+wd:wd;
+    if(!cur||font.widthOfTextAtSize(c,size)<=w)cur=c;else{lines.push(cur);cur=wd;}
+  });
+  if(cur)lines.push(cur);
+  return lines.length?lines:[''];
+}
+function _rqBuild(P,rows,o){
+  var doc,font,bold;
+  return P.PDFDocument.create().then(function(d){
+    doc=d;return Promise.all([doc.embedFont(P.StandardFonts.Helvetica),doc.embedFont(P.StandardFonts.HelveticaBold)]);
+  }).then(function(f){
+    font=f[0];bold=f[1];
+    var form=doc.getForm(),rgb=P.rgb;
+    var W=595.28,H=841.89,M=36,navy=rgb(27/255,42/255,65/255),grey=rgb(.42,.45,.5),line=rgb(.84,.86,.9),band=rgb(.91,.93,.97),white=rgb(1,1,1);
+    var X={no:M,doc:M+28,dmx:M+300,file:M+340,paper:M+380,rmk:M+420,end:W-M};
+    var hotel=_rqTx(currentHotel),svc=currentServiceType==='focused'?'Focus Service':'Full Service';
+    var hi=function(id){var e=document.getElementById(id);return e?e.value:'';};
+    var page,y;
+    function txt(s,x,yy,sz,fnt,col){page.drawText(s,{x:x,y:yy,size:sz,font:fnt||font,color:col||navy});}
+    function center(s,x0,x1,yy,sz,fnt,col){var w=(fnt||font).widthOfTextAtSize(s,sz);txt(s,x0+(x1-x0-w)/2,yy,sz,fnt,col);}
+    function tableHead(){
+      page.drawRectangle({x:M,y:y-18,width:X.end-M,height:18,color:navy});
+      txt('No',X.no+4,y-12.5,8,bold,white);txt('Document requested',X.doc+4,y-12.5,8,bold,white);
+      center('DocMX',X.dmx,X.file,y-12.5,8,bold,white);center('File',X.file,X.paper,y-12.5,8,bold,white);center('Paper',X.paper,X.rmk,y-12.5,8,bold,white);
+      txt('Remark',X.rmk+4,y-12.5,8,bold,white);
+      y-=18;
+    }
+    function newPage(first){
+      page=doc.addPage([W,H]);y=H-M;
+      if(first){
+        page.drawRectangle({x:0,y:H-64,width:W,height:64,color:navy});
+        txt('CPA Pre-Audit Document Request',M,H-38,17,bold,white);
+        txt(hotel+'  -  '+svc,M,H-54,9.5,font,rgb(.85,.82,.72));
+        y=H-82;
+        var meta=[['Hotel',hotel],['Auditor',_rqTx(hi('hi-auditor'))],['Audit date',_rqDate(hi('hi-date'))],['Audit period',_rqTx(hi('hi-period'))],['Please reply by',_rqDate(o.due)]];
+        meta.forEach(function(m){if(!m[1])return;txt(m[0]+':',M,y,9,bold);txt(m[1],M+86,y,9);y-=13;});
+        y-=4;
+        var ins='For each document, please select how it will be provided - DocMX (available in DocMX), File (electronic copy by email or Teams) or Paper (hard copy on site) - and add a remark if helpful (e.g. when it will be ready). Then save this PDF and send it back to the auditor.';
+        _rqWrap(ins,font,8.5,X.end-M).forEach(function(l){txt(l,M,y,8.5,font,grey);y-=11.5;});
+        y-=8;
+      }else{
+        txt('CPA Pre-Audit Document Request  -  '+hotel+' (continued)',M,y-8,8.5,bold,grey);y-=20;
+      }
+      tableHead();
+    }
+    newPage(true);
+    var sec=null,docW=X.dmx-X.doc-8;
+    rows.forEach(function(r){
+      var lines=_rqWrap(_rqTx(r.text),font,8.5,docW);
+      var sub=[r.period?'Period: '+_rqTx(r.period):'',r.ref?_rqTx(r.ref):''].filter(Boolean).join('   |   ');
+      var subL=sub?_rqWrap(sub,font,7.2,docW):[];
+      var h=Math.max(26,8+lines.length*10.5+subL.length*9.5);
+      var secH=r.sec!==sec?16:0;
+      if(y-h-secH<M+22){newPage(false);sec=null;secH=16;}
+      if(r.sec!==sec){
+        page.drawRectangle({x:M,y:y-16,width:X.end-M,height:16,color:band});
+        txt(_rqTx(r.sec),M+4,y-11.5,8.5,bold);y-=16;sec=r.sec;
+      }
+      var top=y;
+      txt(r.no,X.no+4,top-11.5,8.5,bold);
+      lines.forEach(function(l,k){txt(l,X.doc+4,top-11.5-k*10.5,8.5);});
+      subL.forEach(function(l,k){txt(l,X.doc+4,top-11.5-lines.length*10.5-k*9.5,7.2,font,grey);});
+      var cy=top-h/2,rg=form.createRadioGroup('type_'+r.id);
+      [[X.dmx,X.file],[X.file,X.paper],[X.paper,X.rmk]].forEach(function(c,k){
+        rg.addOptionToPage(_RQ_OPT[k],page,{x:(c[0]+c[1])/2-6,y:cy-6,width:12,height:12,borderWidth:1,borderColor:grey,backgroundColor:white});
+      });
+      if(r.pre)rg.select(r.pre);
+      var tf=form.createTextField('remark_'+r.id);tf.enableMultiline();
+      tf.addToPage(page,{x:X.rmk+3,y:top-h+3,width:X.end-X.rmk-6,height:h-6,font:font,borderWidth:.5,borderColor:line,backgroundColor:rgb(.985,.985,1)});
+      tf.setFontSize(7.5);
+      y=top-h;
+      page.drawLine({start:{x:M,y:y},end:{x:X.end,y:y},thickness:.5,color:line});
+    });
+    var pages=doc.getPages(),stamp='Made with the CPA Peer Audit Dashboard  -  '+new Date().toISOString().slice(0,10);
+    pages.forEach(function(p,k){
+      p.drawText(stamp,{x:M,y:M-14,size:7,font:font,color:grey});
+      var s='Page '+(k+1)+' / '+pages.length,w=font.widthOfTextAtSize(s,7);
+      p.drawText(s,{x:W-M-w,y:M-14,size:7,font:font,color:grey});
+    });
+    doc.setTitle('CPA Pre-Audit Document Request - '+hotel);
+    doc.setSubject('cpa-prep-request|'+(currentServiceType||'full')+'|'+VIEW_YEAR+'|'+encodeURIComponent(currentHotel));
+    doc.setCreator('CPA Peer Audit Dashboard');
+    return doc.save();
+  });
+}
+function _rqB64(u8){var s='',CH=0x8000;for(var i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));return btoa(s);}
+function _rqB64s(str){return _rqB64(new TextEncoder().encode(str));}
+function _rqL76(b){return b.replace(/.{1,76}/g,function(m){return m+'\r\n';});}
+function _rqEml(pdf,fname,o){
+  var B='=_cpa_'+Date.now().toString(36),hotel=currentHotel||'';
+  var to=String(o.to||'').split(/[;,\s]+/).filter(function(a){return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a);}).join(', ');
+  var ad=_rqDate((document.getElementById('hi-date')||{}).value),due=_rqDate(o.due),aud=(document.getElementById('hi-auditor')||{}).value||'';
+  var e=function(s){return _esc(s);};
+  var body='<html><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1a1a2e">'
+    +'<p>Dear Finance Team,</p>'
+    +'<p>In preparation for the CPA peer audit'+(ad?' on <b>'+e(ad)+'</b>':'')+', please find attached the list of documents we will need to review ('+o.n+' items).</p>'
+    +'<p>For each item, please select in the attached PDF how it will be provided &mdash; <b>DocMX</b>, <b>File</b> (electronic copy) or <b>Paper</b> (hard copy) &mdash; and add a remark where helpful. Once completed, please save the PDF and send it back to me'+(due?' by <b>'+e(due)+'</b>':'')+'.</p>'
+    +'<p>Thank you for your support, and please let me know if you have any questions.</p>'
+    +'<p>Best regards,'+(aud?'<br>'+e(aud):'')+'</p></body></html>';
+  var subj='CPA Pre-Audit Document Request - '+hotel;
+  var L=['X-Unsent: 1'];
+  if(to)L.push('To: '+to);
+  L.push('Subject: =?UTF-8?B?'+_rqB64s(subj)+'?=','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+B+'"','',
+    '--'+B,'Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64','',_rqL76(_rqB64s(body)),
+    '--'+B,'Content-Type: application/pdf; name="'+fname+'"','Content-Disposition: attachment; filename="'+fname+'"','Content-Transfer-Encoding: base64','',_rqL76(_rqB64(pdf)),
+    '--'+B+'--','');
+  return L.join('\r\n');
+}
+function _rqSave(blob,name){
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);if(a.parentNode)a.parentNode.removeChild(a);},5000);
+}
+var _RQ_BTN='padding:8px 16px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;';
+function _rqOpen(){
+  if(!currentHotel||READ_ONLY)return;
+  var m=_prModal(),all=_rqItems('all').length,pend=_rqItems('pending').length,inp='padding:6px 8px;border:1px solid #ced4da;border-radius:6px;font-size:13px;font-family:inherit;';
+  m.innerHTML='<div style="background:#fff;border-radius:14px;padding:24px;max-width:540px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 8px 32px rgba(0,0,0,.25);color:#1B2A41">'
+    +'<div style="font-size:16px;font-weight:800;margin-bottom:6px">'+_esc(_ui('rqTitle'))+'</div>'
+    +'<div style="font-size:12.5px;color:#495057;line-height:1.55;margin-bottom:12px">'+_esc(_ui('rqSub'))+'</div>'
+    +'<div style="font-size:12px;font-weight:700;margin-bottom:4px">'+_esc(_ui('rqScope'))+' · '+_esc(currentHotel)+' ['+(currentServiceType==='focused'?'Focus':'Full')+']</div>'
+    +'<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="rq-scope" value="pending"'+(pend?' checked':' disabled')+'> '+_esc(_ui('rqPend',{n:pend}))+'</label>'
+    +'<label style="display:block;font-size:13px;margin:3px 0"><input type="radio" name="rq-scope" value="all"'+(pend?'':' checked')+'> '+_esc(_ui('rqAll',{n:all}))+'</label>'
+    +'<label style="display:block;font-size:12px;color:#495057;margin-top:10px">'+_esc(_ui('rqDue'))+'<br><input type="date" id="rq-due" style="'+inp+'margin-top:3px"></label>'
+    +'<label style="display:block;font-size:12px;color:#495057;margin-top:10px">'+_esc(_ui('rqTo'))+'<br><input type="text" id="rq-to" autocomplete="off" style="'+inp+'margin-top:3px;width:100%;box-sizing:border-box"></label>'
+    +'<div id="rq-msg" style="font-size:12.5px;line-height:1.5;margin-top:12px;color:#2f6f73"></div>'
+    +'<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px">'
+    +'<button type="button" style="'+_RQ_BTN+'border:1px solid #dee2e6;background:#f8f9fa;color:#495057" onclick="document.getElementById(\'pr-modal\').style.display=\'none\'">'+_esc(_ui('rqClose'))+'</button>'
+    +'<button type="button" id="rq-pdf" style="'+_RQ_BTN+'border:1px solid #1B2A41;background:#fff;color:#1B2A41" onclick="_rqMake(false)">'+_esc(_ui('rqPdf'))+'</button>'
+    +'<button type="button" id="rq-eml" style="'+_RQ_BTN+'border:none;background:#1B2A41;color:#fff" onclick="_rqMake(true)">'+_esc(_ui('rqEml'))+'</button></div>'
+    +(_canEdit()?'<div style="border-top:1px solid #eef0f3;margin-top:16px;padding-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">'
+      +'<span style="font-size:12px;color:#495057">'+_esc(_ui('rqReplyH'))+'</span>'
+      +'<button type="button" id="rq-reply" style="'+_RQ_BTN+'border:1px solid #2f6f73;background:#fff;color:#2f6f73" onclick="_rqPick()">'+_esc(_ui('rqReply'))+'</button></div>':'')
+    +'</div>';
+  m.style.display='flex';
+}
+function _rqMake(eml){
+  var sc=document.querySelector('input[name=rq-scope]:checked'),scope=sc?sc.value:'all';
+  var due=(document.getElementById('rq-due')||{}).value||'',to=(document.getElementById('rq-to')||{}).value||'';
+  var msg=document.getElementById('rq-msg'),btns=['rq-pdf','rq-eml'].map(function(i){return document.getElementById(i);});
+  var rows=_rqItems(scope);
+  if(!rows.length){msg.style.color='#9C4B3E';msg.textContent=_ui('rqNone');return;}
+  msg.style.color='#495057';msg.textContent=_ui('rqLoading');
+  btns.forEach(function(b){if(b)b.disabled=true;});
+  _rqLib().then(function(P){return _rqBuild(P,rows,{due:due});}).then(function(bytes){
+    var fname=_rqFile()+'.pdf';
+    if(eml){_rqSave(new Blob([_rqEml(bytes,fname,{to:to,due:due,n:rows.length})],{type:'message/rfc822'}),_rqFile()+'.eml');msg.textContent=_ui('rqEmlDone');}
+    else{_rqSave(new Blob([bytes],{type:'application/pdf'}),fname);msg.textContent=_ui('rqPdfDone');}
+    msg.style.color='#2f6f73';
+  }).catch(function(err){
+    msg.style.color='#9C4B3E';msg.textContent=(err&&err.message==='lib')?_ui('rqLibErr'):String((err&&err.message)||err);
+  }).then(function(){btns.forEach(function(b){if(b)b.disabled=false;});});
+}
+function _rqPick(){
+  if(!_canEdit())return;
+  var f=document.getElementById('rq-file');
+  if(!f){f=document.createElement('input');f.type='file';f.id='rq-file';f.accept='.pdf,application/pdf';f.style.display='none';f.onchange=_rqFileIn;document.body.appendChild(f);}
+  f.value='';f.click();
+}
+function _rqRead(P,doc){
+  var fields=[];try{fields=doc.getForm().getFields();}catch(e){}
+  var types={},rmks={},ids={};
+  fields.forEach(function(f){
+    var m=/^(type|remark)_(.+)$/.exec(f.getName());if(!m)return;
+    ids[m[2]]=1;
+    if(m[1]==='type'&&f instanceof P.PDFRadioGroup){var v=f.getSelected();if(v&&_RQ_T[v])types[m[2]]=v;}
+    else if(m[1]==='remark'&&f instanceof P.PDFTextField){var t=String(f.getText()||'').trim();if(t)rmks[m[2]]=t.slice(0,500);}
+  });
+  var idl=Object.keys(ids);if(!idl.length)return null;
+  var subj='';try{subj=doc.getSubject()||'';}catch(e){}
+  var sp=subj.split('|'),hotel='',svc='';
+  if(sp[0]==='cpa-prep-request'){svc=sp[1]||'';try{hotel=decodeURIComponent(sp[3]||'');}catch(e){hotel=sp[3]||'';}}
+  if(svc!=='full'&&svc!=='focused')svc=idl.some(function(i){return /^f\d+$/.test(i);})?'focused':'full';
+  return {types:types,rmks:rmks,ids:idl,hotel:hotel,svc:svc};
+}
+function _rqFileIn(e){
+  var file=e&&e.target&&e.target.files&&e.target.files[0];
+  try{e.target.value='';}catch(x){}
+  if(!file||!_canEdit())return;
+  var P;
+  _rqLib().then(function(L){P=L;return file.arrayBuffer();}).then(function(buf){
+    return P.PDFDocument.load(buf,{ignoreEncryption:true,updateMetadata:false});
+  }).then(function(doc){
+    var r=_rqRead(P,doc);
+    if(!r){alert(_ui('rqNotOurs'));return;}
+    var mine=currentServiceType==='focused'?'focused':'full',svcL=function(t){return t==='focused'?'Focus':'Full';};
+    if(r.svc!==mine){alert(_ui('rqWrongSvc',{f:svcL(r.svc),v:svcL(mine)}));return;}
+    var map={};getAuditData().forEach(function(it){map[String(it.id)]=it.id;});
+    var c={DocMX:0,File:0,Paper:0},ans=0,rm=0,un=0,ch=0;
+    r.ids.forEach(function(k){
+      if(!(k in map))return;
+      if(r.types[k]){c[r.types[k]]++;ans++;}else un++;
+      if(r.rmks[k])rm++;
+      if(r.types[k]||r.rmks[k])ch++;
+    });
+    if(!ch){alert(_ui('rqNothing'));return;}
+    _rqPending={r:r,map:map,file:file.name};
+    var m=_prModal();
+    var row=function(l,v,warn){return '<tr><td style="padding:4px 12px 4px 0;color:#495057">'+_esc(l)+'</td><td style="padding:4px 0;font-weight:700;'+(warn&&v?'color:#B8862E':'')+'">'+_esc(String(v))+'</td></tr>';};
+    m.innerHTML='<div style="background:#fff;border-radius:14px;padding:24px;max-width:520px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.25);color:#1B2A41">'
+      +'<div style="font-size:16px;font-weight:800;margin-bottom:4px">'+_esc(_ui('rqCheck'))+'</div>'
+      +'<div style="font-size:12px;color:#8B93A0;margin-bottom:12px">'+_esc(currentHotel)+' ['+svcL(mine)+']</div>'
+      +'<table style="font-size:13px;border-collapse:collapse;margin-bottom:10px">'
+      +row(_ui('prFile'),file.name)+(r.hotel?row(_ui('rqPdfHotel'),r.hotel):'')
+      +row(_ui('rqAnswered'),ans)
+      +'<tr><td></td><td style="padding:2px 0 6px"><span class="prep-type-btn t-dmx">Doc-mx '+c.DocMX+'</span> <span class="prep-type-btn t-file">File '+c.File+'</span> <span class="prep-type-btn t-paper">Paper '+c.Paper+'</span></td></tr>'
+      +row(_ui('rqRemarks'),rm)+row(_ui('rqUnans'),un,true)
+      +'</table>'
+      +(r.hotel&&_slug(r.hotel)!==_slug(currentHotel)?'<div style="font-size:12px;color:#9C4B3E;margin-bottom:8px">'+_esc(_ui('rqHotelDiff',{h:currentHotel}))+'</div>':'')
+      +'<div style="font-size:12px;color:#495057;margin-bottom:12px">'+_esc(_ui('rqApplyNote'))+'</div>'
+      +'<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" style="'+_RQ_BTN+'border:1px solid #dee2e6;background:#f8f9fa;color:#495057" onclick="document.getElementById(\'pr-modal\').style.display=\'none\'">'+_esc(_ui('prCancel'))+'</button>'
+      +'<button type="button" id="rq-apply" style="'+_RQ_BTN+'border:none;background:#1B2A41;color:#fff" onclick="_rqApply()">'+_esc(_ui('rqApply'))+'</button></div></div>';
+    m.style.display='flex';
+  }).catch(function(err){
+    alert((err&&err.message==='lib')?_ui('rqLibErr'):_ui('rqReadErr')+((err&&err.message)||err));
+  });
+}
+function _rqApply(){
+  var p=_rqPending;if(!p||!_canEdit())return;
+  _flush();_snapshot('before-prep-reply');
+  var r=p.r,n=0;
+  r.ids.forEach(function(k){
+    if(!(k in p.map))return;
+    var id=p.map[k],hit=false;
+    if(r.types[k]){prepTypes[id]=[_RQ_T[r.types[k]]];hit=true;}
+    var rm=r.rmks[k];
+    if(rm){var cur=prepRemarks[id]||'';if(!cur)prepRemarks[id]=rm;else if(cur.indexOf(rm)<0)prepRemarks[id]=cur+' / '+rm;hit=true;}
+    if(hit)n++;
+  });
+  if(!_lsSet(hotelKey('cpa_prep_types'),JSON.stringify(prepTypes)))return;
+  if(!_lsSet(hotelKey('cpa_prep_remarks'),JSON.stringify(prepRemarks)))return;
+  _rqPending=null;
+  document.getElementById('pr-modal').style.display='none';
+  _toast(_ui('rqDone',{n:n}));
+  if(viewMode==='prep')buildPrepView();
+  if(curId)updPrepInline(curId);
+}
+</script>
+<!--/REQ-->
 <!--AGG-->
 <style>
 #agg{display:none;position:fixed;inset:0;z-index:9990;background:#f0f2f5;overflow:auto;color:#1a1a2e;font-size:13px}
@@ -5607,80 +5954,18 @@ if(AGG_ON&&sessionStorage.getItem('cpa_auth')==='agg')window.openAgg();
 </script>
 <!--/AGG-->
 <!--GUIDE-->
-<style>
-#guide-modal{display:none;position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.45)}
-#guide-modal.open{display:flex;flex-direction:column}
-#guide-modal .gd-bar{display:flex;align-items:center;gap:8px;background:#1B2A41;color:#fff;padding:10px 38px;flex-wrap:wrap}
-#guide-modal .gd-title{font-weight:800;font-size:15px;margin-right:auto}
-#guide-modal .gd-bar button{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:6px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
-#guide-modal .gd-bar button.on{background:#c8a96e;border-color:#c8a96e;color:#1B2A41}
-#guide-modal .gd-body{flex:1;overflow-y:auto;background:#fff;padding:18px 38px 60px;color:#1a1a2e;font-size:14px;line-height:1.7}
-#guide-modal .gd-toc{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px;padding-bottom:14px;border-bottom:1px solid #dee2e6}
-#guide-modal .gd-toc b{font-size:12px;color:#8B93A0;margin-right:4px;align-self:center}
-#guide-modal .gd-toc a{font-size:12px;border:1px solid #dee2e6;border-radius:14px;padding:3px 10px;color:#1B2A41;text-decoration:none;background:#f8f9fa}
-#guide-modal .gd-toc a:hover{background:#e8edf8}
-#guide-modal h1{font-size:20px;color:#1B2A41;margin:6px 0 10px}
-#guide-modal h2{font-size:17px;color:#1B2A41;margin:26px 0 8px;padding-top:6px;scroll-margin-top:10px}
-#guide-modal h3{font-size:14.5px;color:#1B2A41;margin:18px 0 6px}
-#guide-modal hr{border:none;border-top:1px solid #eef0f3;margin:18px 0}
-#guide-modal blockquote{margin:10px 0;padding:8px 14px;background:#f7f4ec;border-left:4px solid #c8a96e;color:#3a3a4a}
-#guide-modal blockquote p{margin:4px 0}
-#guide-modal table{border-collapse:collapse;margin:8px 0;font-size:13px}
-#guide-modal th,#guide-modal td{border:1px solid #dee2e6;padding:6px 12px;text-align:left;vertical-align:top}
-#guide-modal th{background:#e8edf8;color:#1B2A41}
-#guide-modal code{background:#f0f2f5;border-radius:4px;padding:1px 5px;font-size:12.5px;font-family:inherit}
-#guide-modal a{color:#2a5db0}
-#guide-modal ul,#guide-modal ol{padding-left:22px}
-@media(max-width:768px){#guide-modal .gd-bar{padding:8px 12px}#guide-modal .gd-body{padding:14px 14px 50px;font-size:13px}}
-@media print{
-  body.print-guide>*:not(#guide-modal){display:none!important}
-  body.print-guide #guide-modal{position:static;display:block;background:#fff}
-  body.print-guide #guide-modal .gd-bar,body.print-guide #guide-modal .gd-toc{display:none!important}
-  body.print-guide #guide-modal .gd-body{overflow:visible;padding:0}
-  body:not(.print-guide) #guide-modal{display:none!important}
-}
-</style>
-<div id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="gd-title">
-  <div class="gd-bar">
-    <span class="gd-title" id="gd-title"></span>
-    <button data-gl="ko">KO</button><button data-gl="en">EN</button><button data-gl="ja">JA</button>
-    <button id="gd-print"></button><button id="gd-close"></button>
-  </div>
-  <div class="gd-body" id="gd-body"></div>
-</div>
 <script>
-/* User guide (generated by build_guide.py from the KO/EN/JA markdown; edit the markdown, not this block). */
-var GUIDE={"html": {"ko": "<h1>CPA Peer Audit Dashboard — 사용설명서<\/h1>\n<blockquote>\n<p><strong>주소<\/strong>: <a href=\"https://jkm-cpa.pages.dev\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev<\/a> (Edge 또는 Chrome)<br />\n대시보드 위쪽 <strong>❓ 사용설명서<\/strong> 버튼으로 언제든 다시 볼 수 있고, 설명서 안의 KO / EN / JA 버튼으로 언어를 바꿀 수 있습니다.<\/p>\n<\/blockquote>\n<hr />\n<h2 id=\"g-s1\">1. 시작하기<\/h2>\n<ol>\n<li><a href=\"https://jkm-cpa.pages.dev\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev<\/a> 를 엽니다.<\/li>\n<li>회사 이메일 주소를 넣으면 메일로 <strong>6자리 코드<\/strong>가 옵니다. 코드를 넣으면 들어갑니다.<ul>\n<li>코드 메일이 오지 않으면 담당자에게 이메일 등록을 요청하세요.<\/li>\n<\/ul>\n<\/li>\n<li><strong>Full Service<\/strong>(80문항) 또는 <strong>Focus Service<\/strong>(65문항)를 고릅니다. 이미 작업한 호텔이 있으면 먼저 <strong>+ 새 호텔 추가<\/strong>를 누릅니다.<\/li>\n<li>호텔명을 입력하고 <strong>Start →<\/strong>를 누릅니다.<\/li>\n<\/ol>\n<p>다음부터는 처음 화면에 최근 호텔 목록이 보이고, 누르면 바로 이어서 작업할 수 있습니다.<\/p>\n<blockquote>\n<p>⚠️ <strong>호텔명은 늘 같은 이름으로 입력하세요.<\/strong> 이름이 다르면 새 빈 호텔이 만들어져 이전 작업이 보이지 않습니다. 같은 호텔이라도 Full과 Focus는 따로 관리됩니다.<\/p>\n<\/blockquote>\n<p><strong>호텔 바꾸기<\/strong>: 위쪽 🏨 버튼을 누릅니다. 목록의 ×는 목록에서만 숨기고, 입력한 내용은 지우지 않습니다.<\/p>\n<hr />\n<h2 id=\"g-s2\">2. 준비 서류 체크하기 (Prep 탭)<\/h2>\n<p>감사 전에 <strong>Prep<\/strong> 탭에서 받아야 할 서류를 확인합니다.<\/p>\n<ul>\n<li>문항마다 필요한 자료·기간·참조가 나옵니다.<\/li>\n<li>받는 형태를 고릅니다: <code>DOCMX<\/code>(시스템) / <code>File<\/code>(파일) / <code>Paper<\/code>(종이). 체크하면 줄이 그어집니다.<\/li>\n<li>비고란에 메모를 남길 수 있습니다.<\/li>\n<\/ul>\n<h3>올해 CSA 결과 함께 보기<\/h3>\n<p>호텔이 AuditBoard에서 마친 올해 CSA 결과를 올리면, 관련된 CPA 문항마다 CSA 답과 코멘트가 참고로 보입니다.<\/p>\n<ol>\n<li>AuditBoard에서 그 호텔의 CSA 결과(Excel 또는 zip)를 내려받습니다.<\/li>\n<li><strong>Prep<\/strong> 탭 위쪽 <strong>🧾 CSA 결과 올리기<\/strong>를 누르고 파일을 고릅니다.<\/li>\n<li>확인 창에서 <strong>적용<\/strong>을 누릅니다.<\/li>\n<\/ol>\n<p>올리고 나면 이렇게 보입니다.<\/p>\n<ul>\n<li>각 문항 Result 아래에 「올해 CSA 결과 · 참고」 상자. <strong>CPA 결과는 바뀌지 않으니<\/strong> 직접 판단해 입력하세요.<\/li>\n<li>Overview 아래쪽 카드에 CSA에서 No로 답한 항목 목록<\/li>\n<\/ul>\n<blockquote>\n<p>다시 올리면 새 파일로 바뀌고, Prep 위쪽의 <strong>지우기<\/strong>로 뺄 수 있습니다.<\/p>\n<\/blockquote>\n<hr />\n<h2 id=\"g-s3\">3. 감사 결과 입력하기<\/h2>\n<ol>\n<li>위쪽 탭에서 섹션(AP, AR, Cash 등)을 고르고, 왼쪽 목록에서 문항을 누릅니다.<\/li>\n<li>결과를 고릅니다: <strong>Yes<\/strong>(적합) / <strong>No<\/strong>(부적합) / <strong>N/A<\/strong>(해당 없음) / <strong>Hold<\/strong>(보류). 같은 버튼을 다시 누르면 취소됩니다.<\/li>\n<li>필요하면 <strong>Sample Tested<\/strong>와 <strong>Notes<\/strong>를 씁니다.<\/li>\n<li>정책 번호를 누르면 정책 PDF가 열립니다.<\/li>\n<\/ol>\n<p><strong>테스트 시트가 있는 문항<\/strong>(Validation 대상)은 표 입력창이 함께 나옵니다.<\/p>\n<ul>\n<li>Excel에서 여러 칸을 복사해 표 첫 칸에 붙여넣으면(Ctrl+V) 칸에 맞춰 채워집니다.<\/li>\n<li><strong>Copy<\/strong> 버튼을 누르면 표를 AuditBoard나 Excel에 그대로 붙여넣을 수 있습니다.<\/li>\n<li>이 문항들은 <strong>Test Notes를 꼭<\/strong> 써야 합니다.<\/li>\n<\/ul>\n<p><strong>Balance Sheet 계정별 체크<\/strong>: <strong>BS Guide<\/strong> 탭에서 39개 계정별로 체크하고, 쓴 메모는 <strong>BS Notes<\/strong> 탭에서 모아 봅니다.<\/p>\n<blockquote>\n<p>입력은 자동으로 저장됩니다(위쪽 ✓ Saved). 화면 아래에 <strong>빨간 안내줄<\/strong>이 나오면 저장이 안 되고 있다는 뜻이니, 바로 <strong>⇧ Export<\/strong>로 파일을 저장한 뒤 새로고침하세요.<\/p>\n<p>같은 호텔을 탭 두 개에서 열면 <strong>마지막에 연 탭에서만<\/strong> 입력할 수 있습니다. 다른 탭에는 노란 안내줄이 나오며, 그 탭에서 입력하려면 <strong>「이 탭에서 계속 입력」<\/strong>을 누르세요.<\/p>\n<\/blockquote>\n<hr />\n<h2 id=\"g-s4\">4. 진행 상황과 부적합 항목 보기<\/h2>\n<ul>\n<li><strong>위쪽 진행률 바<\/strong>: 끝낸 문항 수 / 전체 문항 수 (Hold는 끝나지 않은 것으로 셉니다)<\/li>\n<li><strong>Overview<\/strong> 탭: 진행률, <strong>CPA Total Score<\/strong>(Yes ÷ (Yes + No) × 100), 위험 등급별 점수, 섹션별 진행<\/li>\n<li>탭의 숫자(예: <code>3/13<\/code>)는 끝낸 문항 / 전체 문항입니다.<\/li>\n<\/ul>\n<table>\n<thead>\n<tr>\n<th>보고 싶은 것<\/th>\n<th>탭<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>No 항목만 모아 보기<\/td>\n<td><strong>Findings<\/strong><\/td>\n<\/tr>\n<tr>\n<td>Hold 항목만 모아 보기<\/td>\n<td><strong>Hold<\/strong><\/td>\n<\/tr>\n<tr>\n<td>Validation 대상 문항을 한 화면에서 처리<\/td>\n<td><strong>✓ Validation<\/strong><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<hr />\n<h2 id=\"g-s5\">5. 백업과 공유<\/h2>\n<p>입력한 내용은 <strong>지금 쓰는 PC의 브라우저<\/strong>에만 남습니다. 다른 PC에서는 보이지 않고, 브라우저 기록을 지우면 사라질 수 있으니 백업을 꼭 해 두세요.<\/p>\n<p><strong>자동 백업 (권장)<\/strong>: <strong>🛟 Backup → 폴더 선택<\/strong>에서 OneDrive 안의 폴더를 고릅니다. 그러면 내용이 바뀔 때마다 그 폴더에 백업 파일이 저장됩니다. 위쪽 버튼이 <strong>🛟 Reconnect<\/strong>로 보이면 한 번 눌러 허용하세요.<\/p>\n<p><strong>되돌리기<\/strong>: <strong>🛟 Backup<\/strong> 창의 목록에서 원하는 시점을 골라 <strong>복원<\/strong>을 누르면 그때 상태로 돌아갑니다.<\/p>\n<p><strong>파일로 주고받기<\/strong><\/p>\n<ul>\n<li><strong>⇧ Export<\/strong>: 보낼 페이지를 골라 파일(.json)로 저장합니다. 이 파일을 메일이나 Teams로 보냅니다.<\/li>\n<li><strong>⇩ Import<\/strong>: 받은 파일을 고르고 <strong>Merge<\/strong>(지금 내용에 합치기)를 누릅니다. <strong>Overwrite<\/strong>는 고른 페이지를 파일 내용으로 통째로 바꿉니다.<\/li>\n<li>받는 사람은 <strong>같은 호텔명·같은 유형(Full/Focus)<\/strong>으로 연 다음 Import해야 합니다.<\/li>\n<\/ul>\n<hr />\n<h2 id=\"g-s6\">6. 출력과 기타<\/h2>\n<ul>\n<li><strong>⇓ Excel<\/strong>: 전체 문항과 결과를 Excel 파일로 저장합니다.<\/li>\n<li><strong>🖶 Print<\/strong>: 지금 보고 있는 화면을 인쇄합니다.<\/li>\n<li><strong>언어<\/strong>: 위쪽 KO / EN / JA<\/li>\n<li><strong>RESET<\/strong>: 지금 호텔의 올해 입력 내용을 모두 지웁니다. 누르기 전에 ⇧ Export로 백업해 두세요. 잘못 눌렀다면 🛟 Backup에서 복원할 수 있습니다.<\/li>\n<li><strong>작년 결과 보기<\/strong>: 작년에 이 PC에서 이 대시보드로 감사했다면, 처음 화면 아래 <strong>📁 작년 결과 보기 (읽기 전용)<\/strong>를 누르면 새 탭에서 그 결과를 볼 수 있습니다(보기·⇓ Excel·⇧ Export만 가능).<\/li>\n<li><strong>BSR Checklist<\/strong>: <a href=\"https://jkm-cpa.pages.dev/BSR_Checklist.html\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev/BSR_Checklist.html<\/a> 로 열면 BS Guide와 BS Notes만 보입니다.<\/li>\n<\/ul>\n<hr />\n<h2 id=\"g-s7\">7. 자주 묻는 질문<\/h2>\n<p><strong>Q. 여러 명이 섹션을 나눠 입력했어요. 한 명이 합치려면?<\/strong><\/p>\n<ol>\n<li>모두 <strong>같은 호텔명·같은 유형(Full/Focus)<\/strong>으로 열고 각자 맡은 섹션만 입력합니다.<\/li>\n<li>각자 <strong>⇧ Export<\/strong>에서 자기 페이지만 골라 내보내고, 합치는 사람에게 보냅니다.<\/li>\n<li>합치는 사람은 같은 호텔을 열고 받은 파일을 하나씩 <strong>⇩ Import → Merge<\/strong>로 불러옵니다.<\/li>\n<\/ol>\n<blockquote>\n<p>⚠️ 합칠 때는 <strong>Overwrite를 쓰지 마세요.<\/strong> 먼저 불러온 사람의 내용이 지워질 수 있습니다.<\/p>\n<\/blockquote>\n<p><strong>Q. 호텔명을 잘못 입력해서 빈 호텔이 생겼어요.<\/strong><br />\nA. 잘못 만든 호텔에서 <strong>⇧ Export<\/strong> → 원래 호텔로 바꾼 뒤 <strong>⇩ Import → Merge<\/strong>로 불러오면 합쳐집니다. 잘못 만든 호텔은 목록의 ×로 숨기면 됩니다.<\/p>\n<p><strong>Q. 실수로 지웠거나 잘못 불러왔어요.<\/strong><br />\nA. <strong>🛟 Backup<\/strong> → 목록에서 그 전 시점을 골라 <strong>복원<\/strong>하세요.<\/p>\n<p><strong>Q. 빨간 안내줄이 나왔어요.<\/strong><br />\nA. 저장이 안 되고 있다는 뜻입니다. 바로 <strong>⇧ Export<\/strong>로 파일을 저장하고 새로고침하세요. 그래도 계속되면 <strong>🛟 Backup<\/strong>에서 복원하세요.<\/p>\n<hr />\n<h2 id=\"g-s8\">한눈에 보기<\/h2>\n<table>\n<thead>\n<tr>\n<th>하고 싶은 일<\/th>\n<th>방법<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>들어가기<\/td>\n<td><a href=\"https://jkm-cpa.pages.dev\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev<\/a> → 회사 이메일 → 6자리 코드<\/td>\n<\/tr>\n<tr>\n<td>새 호텔 시작<\/td>\n<td>+ 새 호텔 추가 → Full / Focus → 호텔명 → Start →<\/td>\n<\/tr>\n<tr>\n<td>호텔 바꾸기<\/td>\n<td>🏨 버튼<\/td>\n<\/tr>\n<tr>\n<td>올해 CSA 결과 넣기<\/td>\n<td>Prep 탭 → 🧾 CSA 결과 올리기 → 적용<\/td>\n<\/tr>\n<tr>\n<td>준비 서류 체크<\/td>\n<td>Prep 탭<\/td>\n<\/tr>\n<tr>\n<td>결과 입력<\/td>\n<td>섹션 탭 → 문항 → Yes / No / N/A / Hold<\/td>\n<\/tr>\n<tr>\n<td>BS 계정별 체크<\/td>\n<td>BS Guide / BS Notes 탭<\/td>\n<\/tr>\n<tr>\n<td>진행률·점수<\/td>\n<td>진행률 바, Overview 탭<\/td>\n<\/tr>\n<tr>\n<td>No / Hold 항목<\/td>\n<td>Findings / Hold 탭<\/td>\n<\/tr>\n<tr>\n<td>자동 백업·되돌리기<\/td>\n<td>🛟 Backup<\/td>\n<\/tr>\n<tr>\n<td>파일로 보내기 / 받기<\/td>\n<td>⇧ Export / ⇩ Import → Merge<\/td>\n<\/tr>\n<tr>\n<td>Excel 저장<\/td>\n<td>⇓ Excel<\/td>\n<\/tr>\n<tr>\n<td>이 설명서<\/td>\n<td>❓ 사용설명서<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<hr />\n<p><em>작성: Rebecca Lee (Conrad Seoul Finance)<\/em><\/p>", "en": "<h1>CPA Peer Audit Dashboard — User Guide<\/h1>\n<blockquote>\n<p><strong>Address<\/strong>: <a href=\"https://jkm-cpa.pages.dev\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev<\/a> (Edge or Chrome)<br />\nOpen this guide again at any time with the <strong>❓ Guide<\/strong> button at the top of the dashboard. Use the KO / EN / JA buttons inside the guide to switch its language.<\/p>\n<\/blockquote>\n<hr />\n<h2 id=\"g-s1\">1. Getting started<\/h2>\n<ol>\n<li>Open <a href=\"https://jkm-cpa.pages.dev.\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev.<\/a><\/li>\n<li>Enter your company email address. A <strong>6-digit code<\/strong> arrives by email; enter it and you are in.<ul>\n<li>If no code arrives, ask the dashboard owner to register your email.<\/li>\n<\/ul>\n<\/li>\n<li>Choose <strong>Full Service<\/strong> (80 items) or <strong>Focus Service<\/strong> (65 items). If you have worked on a hotel before, click <strong>+ Add New Hotel<\/strong> first.<\/li>\n<li>Enter the hotel name and click <strong>Start →<\/strong>.<\/li>\n<\/ol>\n<p>Next time, your recent hotels are listed on the first screen. Click one to continue where you left off.<\/p>\n<blockquote>\n<p>⚠️ <strong>Always enter the hotel name the same way.<\/strong> A different name creates a new, empty hotel, and your earlier work will not show. Full and Focus are kept separately, even for the same hotel.<\/p>\n<\/blockquote>\n<p><strong>Switching hotels<\/strong>: click the 🏨 button at the top. The × in the list only hides a hotel from the list; it does not delete what you entered.<\/p>\n<hr />\n<h2 id=\"g-s2\">2. Checking documents to prepare (Prep tab)<\/h2>\n<p>Before the audit, use the <strong>Prep<\/strong> tab to see which documents to collect.<\/p>\n<ul>\n<li>Each item shows the material needed, the period and the reference.<\/li>\n<li>Choose how it is received: <code>DOCMX<\/code> (system) / <code>File<\/code> / <code>Paper<\/code>. Ticking an item strikes it through.<\/li>\n<li>You can leave a note in the remarks column.<\/li>\n<\/ul>\n<h3>Seeing this year's CSA results<\/h3>\n<p>Upload the CSA results the hotel completed in AuditBoard this year, and each related CPA item shows the CSA answer and comment for reference.<\/p>\n<ol>\n<li>Download the hotel's CSA results (Excel or zip) from AuditBoard.<\/li>\n<li>In the <strong>Prep<\/strong> tab, click <strong>🧾 Upload CSA results<\/strong> at the top and choose the file.<\/li>\n<li>Click <strong>Apply<\/strong> in the confirmation window.<\/li>\n<\/ol>\n<p>After uploading you will see:<\/p>\n<ul>\n<li>A \"This year's CSA result · for reference\" box under each item's Result. <strong>Your CPA result does not change<\/strong>, so decide and enter it yourself.<\/li>\n<li>A card near the bottom of the Overview listing the items answered No in the CSA<\/li>\n<\/ul>\n<blockquote>\n<p>Uploading again replaces the file. Click <strong>Clear<\/strong> at the top of Prep to take it out.<\/p>\n<\/blockquote>\n<hr />\n<h2 id=\"g-s3\">3. Entering audit results<\/h2>\n<ol>\n<li>Choose a section (AP, AR, Cash, …) in the tabs at the top, then click an item in the list on the left.<\/li>\n<li>Choose a result: <strong>Yes<\/strong> (compliant) / <strong>No<\/strong> (not compliant) / <strong>N/A<\/strong> (not applicable) / <strong>Hold<\/strong> (on hold). Click the same button again to undo.<\/li>\n<li>Fill in <strong>Sample Tested<\/strong> and <strong>Notes<\/strong> if needed.<\/li>\n<li>Click a policy number to open the policy PDF.<\/li>\n<\/ol>\n<p><strong>Items with a test sheet<\/strong> (Validation items) also show a table.<\/p>\n<ul>\n<li>Copy several cells in Excel and paste them into the first cell of the table (Ctrl+V); they fill the cells in order.<\/li>\n<li>Click <strong>Copy<\/strong> to paste the table into AuditBoard or Excel as it is.<\/li>\n<li><strong>Test Notes are required<\/strong> for these items.<\/li>\n<\/ul>\n<p><strong>Balance Sheet by account<\/strong>: check the Balance Sheet account by account (39 accounts) in the <strong>BS Guide<\/strong> tab. See all your notes together in the <strong>BS Notes<\/strong> tab.<\/p>\n<blockquote>\n<p>What you enter is saved automatically (✓ Saved at the top). If a <strong>red bar<\/strong> appears at the bottom, saving is not working: save a file with <strong>⇧ Export<\/strong> right away, then reload the page.<\/p>\n<p>If the same hotel is open in two tabs, <strong>only the tab opened last<\/strong> can enter data. The other tab shows a yellow bar; to enter data there, click <strong>“Continue editing in this tab”<\/strong>.<\/p>\n<\/blockquote>\n<hr />\n<h2 id=\"g-s4\">4. Progress and findings<\/h2>\n<ul>\n<li><strong>Progress bar at the top<\/strong>: finished items / all items (Hold counts as not finished)<\/li>\n<li><strong>Overview<\/strong> tab: progress, <strong>CPA Total Score<\/strong> (Yes ÷ (Yes + No) × 100), scores by risk level, progress by section<\/li>\n<li>The number on each tab (e.g. <code>3/13<\/code>) is finished items / all items.<\/li>\n<\/ul>\n<table>\n<thead>\n<tr>\n<th>To see<\/th>\n<th>Tab<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>Only the No items<\/td>\n<td><strong>Findings<\/strong><\/td>\n<\/tr>\n<tr>\n<td>Only the Hold items<\/td>\n<td><strong>Hold<\/strong><\/td>\n<\/tr>\n<tr>\n<td>All Validation items on one screen<\/td>\n<td><strong>✓ Validation<\/strong><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<hr />\n<h2 id=\"g-s5\">5. Backup and sharing<\/h2>\n<p>What you enter stays <strong>only in the browser of the PC you are using<\/strong>. It does not show on other PCs, and clearing the browser history can delete it, so always keep a backup.<\/p>\n<p><strong>Automatic backup (recommended)<\/strong>: in <strong>🛟 Backup → Choose folder<\/strong>, pick a folder inside OneDrive. A backup file is then saved to that folder every time something changes. If the button at the top shows <strong>🛟 Reconnect<\/strong>, click it once and allow access.<\/p>\n<p><strong>Going back<\/strong>: in the <strong>🛟 Backup<\/strong> window, pick a point in time from the list and click <strong>Restore<\/strong> to return to that state.<\/p>\n<p><strong>Sending and receiving files<\/strong><\/p>\n<ul>\n<li><strong>⇧ Export<\/strong>: choose the pages to send and save them as a file (.json). Send the file by email or Teams.<\/li>\n<li><strong>⇩ Import<\/strong>: choose the file you received and click <strong>Merge<\/strong> (adds it to what you have). <strong>Overwrite<\/strong> replaces the chosen pages entirely with the file's content.<\/li>\n<li>The person receiving the file must open the <strong>same hotel name and type (Full/Focus)<\/strong> before importing.<\/li>\n<\/ul>\n<hr />\n<h2 id=\"g-s6\">6. Output and other functions<\/h2>\n<ul>\n<li><strong>⇓ Excel<\/strong>: saves all items and results to an Excel file.<\/li>\n<li><strong>🖶 Print<\/strong>: prints the screen you are looking at.<\/li>\n<li><strong>Language<\/strong>: KO / EN / JA at the top<\/li>\n<li><strong>RESET<\/strong>: deletes everything entered this year for the current hotel. Make a backup with ⇧ Export first. If you clicked it by mistake, restore from 🛟 Backup.<\/li>\n<li><strong>Last year's results<\/strong>: if you audited with this dashboard on this PC last year, click <strong>📁 View last year's results (read-only)<\/strong> at the bottom of the first screen to see them in a new tab (view, ⇓ Excel and ⇧ Export only).<\/li>\n<li><strong>BSR Checklist<\/strong>: open <a href=\"https://jkm-cpa.pages.dev/BSR_Checklist.html\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev/BSR_Checklist.html<\/a> to see only BS Guide and BS Notes.<\/li>\n<\/ul>\n<hr />\n<h2 id=\"g-s7\">7. FAQ<\/h2>\n<p><strong>Q. Several people entered different sections. How does one person combine them?<\/strong><\/p>\n<ol>\n<li>Everyone opens the <strong>same hotel name and type (Full/Focus)<\/strong> and enters only their own sections.<\/li>\n<li>Each person uses <strong>⇧ Export<\/strong> to export only their pages and sends the file to the person combining them.<\/li>\n<li>That person opens the same hotel and loads each file with <strong>⇩ Import → Merge<\/strong>.<\/li>\n<\/ol>\n<blockquote>\n<p>⚠️ <strong>Do not use Overwrite<\/strong> when combining. It can delete what was loaded earlier.<\/p>\n<\/blockquote>\n<p><strong>Q. I typed the hotel name wrongly and got an empty hotel.<\/strong><br />\nA. In the wrong hotel, use <strong>⇧ Export<\/strong>, switch to the right hotel and load the file with <strong>⇩ Import → Merge<\/strong>. Hide the wrong hotel with the × in the list.<\/p>\n<p><strong>Q. I deleted something or imported the wrong file.<\/strong><br />\nA. Open <strong>🛟 Backup<\/strong>, pick an earlier point in the list and click <strong>Restore<\/strong>.<\/p>\n<p><strong>Q. A red bar appeared.<\/strong><br />\nA. Saving is not working. Save a file with <strong>⇧ Export<\/strong> right away and reload the page. If it keeps happening, restore from <strong>🛟 Backup<\/strong>.<\/p>\n<hr />\n<h2 id=\"g-s8\">At a glance<\/h2>\n<table>\n<thead>\n<tr>\n<th>To do<\/th>\n<th>How<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>Sign in<\/td>\n<td><a href=\"https://jkm-cpa.pages.dev\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev<\/a> → company email → 6-digit code<\/td>\n<\/tr>\n<tr>\n<td>Start a new hotel<\/td>\n<td>+ Add New Hotel → Full / Focus → hotel name → Start →<\/td>\n<\/tr>\n<tr>\n<td>Switch hotels<\/td>\n<td>🏨 button<\/td>\n<\/tr>\n<tr>\n<td>Add this year's CSA results<\/td>\n<td>Prep tab → 🧾 Upload CSA results → Apply<\/td>\n<\/tr>\n<tr>\n<td>Check documents to prepare<\/td>\n<td>Prep tab<\/td>\n<\/tr>\n<tr>\n<td>Enter results<\/td>\n<td>Section tab → item → Yes / No / N/A / Hold<\/td>\n<\/tr>\n<tr>\n<td>Balance Sheet by account<\/td>\n<td>BS Guide / BS Notes tabs<\/td>\n<\/tr>\n<tr>\n<td>Progress and score<\/td>\n<td>Progress bar, Overview tab<\/td>\n<\/tr>\n<tr>\n<td>No / Hold items<\/td>\n<td>Findings / Hold tabs<\/td>\n<\/tr>\n<tr>\n<td>Automatic backup, going back<\/td>\n<td>🛟 Backup<\/td>\n<\/tr>\n<tr>\n<td>Send / receive a file<\/td>\n<td>⇧ Export / ⇩ Import → Merge<\/td>\n<\/tr>\n<tr>\n<td>Save to Excel<\/td>\n<td>⇓ Excel<\/td>\n<\/tr>\n<tr>\n<td>This guide<\/td>\n<td>❓ Guide<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<hr />\n<p><em>Author: Rebecca Lee (Conrad Seoul Finance)<\/em><\/p>", "ja": "<h1>CPA Peer Audit Dashboard — 利用ガイド<\/h1>\n<blockquote>\n<p><strong>アドレス<\/strong>: <a href=\"https://jkm-cpa.pages.dev\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev<\/a> （Edge または Chrome）<br />\nダッシュボード上部の <strong>❓ 利用ガイド<\/strong> ボタンでいつでも開けます。ガイド内の KO / EN / JA ボタンで言語を切り替えられます。<\/p>\n<\/blockquote>\n<hr />\n<h2 id=\"g-s1\">1. はじめに<\/h2>\n<ol>\n<li><a href=\"https://jkm-cpa.pages.dev\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev<\/a> を開きます。<\/li>\n<li>会社のメールアドレスを入力すると、メールで <strong>6桁のコード<\/strong> が届きます。コードを入力すると入れます。<ul>\n<li>コードが届かない場合は、担当者にメールアドレスの登録を依頼してください。<\/li>\n<\/ul>\n<\/li>\n<li><strong>Full Service<\/strong>（80項目）または <strong>Focus Service<\/strong>（65項目）を選びます。すでに作業したホテルがある場合は、先に <strong>+ Add New Hotel<\/strong> を押します。<\/li>\n<li>ホテル名を入力して <strong>Start →<\/strong> を押します。<\/li>\n<\/ol>\n<p>次回からは最初の画面に最近のホテルが表示され、押すとそのまま続きから作業できます。<\/p>\n<blockquote>\n<p>⚠️ <strong>ホテル名は毎回同じ名前で入力してください。<\/strong> 名前が違うと新しい空のホテルができ、これまでの作業が表示されません。同じホテルでも Full と Focus は別々に管理されます。<\/p>\n<\/blockquote>\n<p><strong>ホテルの切り替え<\/strong>: 上部の 🏨 ボタンを押します。一覧の × は一覧から隠すだけで、入力した内容は消えません。<\/p>\n<hr />\n<h2 id=\"g-s2\">2. 準備書類のチェック（Prep タブ）<\/h2>\n<p>監査の前に、<strong>Prep<\/strong> タブで集める書類を確認します。<\/p>\n<ul>\n<li>項目ごとに必要な資料・期間・参照が表示されます。<\/li>\n<li>受け取り方を選びます: <code>DOCMX<\/code>（システム）/ <code>File<\/code>（ファイル）/ <code>Paper<\/code>（紙）。チェックすると取り消し線が付きます。<\/li>\n<li>備考欄にメモを残せます。<\/li>\n<\/ul>\n<h3>今年の CSA 結果を一緒に見る<\/h3>\n<p>ホテルが AuditBoard で終えた今年の CSA 結果をアップロードすると、関連する CPA 項目ごとに CSA の回答とコメントが参考として表示されます。<\/p>\n<ol>\n<li>AuditBoard から、そのホテルの CSA 結果（Excel または zip）をダウンロードします。<\/li>\n<li><strong>Prep<\/strong> タブ上部の <strong>🧾 CSA 結果をアップロード<\/strong> を押してファイルを選びます。<\/li>\n<li>確認画面で <strong>適用<\/strong> を押します。<\/li>\n<\/ol>\n<p>アップロードすると、次のように表示されます。<\/p>\n<ul>\n<li>各項目の Result の下に「今年の CSA 結果・参考」の枠。<strong>CPA の結果は変わらない<\/strong> ので、ご自身で判断して入力してください。<\/li>\n<li>Overview の下の方のカードに、CSA で No と回答した項目の一覧<\/li>\n<\/ul>\n<blockquote>\n<p>もう一度アップロードすると新しいファイルに替わり、Prep 上部の <strong>消去<\/strong> で外せます。<\/p>\n<\/blockquote>\n<hr />\n<h2 id=\"g-s3\">3. 監査結果の入力<\/h2>\n<ol>\n<li>上部のタブでセクション（AP、AR、Cash など）を選び、左の一覧から項目を押します。<\/li>\n<li>結果を選びます: <strong>Yes<\/strong>（適合）/ <strong>No<\/strong>（不適合）/ <strong>N/A<\/strong>（該当なし）/ <strong>Hold<\/strong>（保留）。同じボタンをもう一度押すと取り消せます。<\/li>\n<li>必要に応じて <strong>Sample Tested<\/strong> と <strong>Notes<\/strong> を記入します。<\/li>\n<li>ポリシー番号を押すと、ポリシーの PDF が開きます。<\/li>\n<\/ol>\n<p><strong>テストシートがある項目<\/strong>（Validation 対象）は、表の入力欄も表示されます。<\/p>\n<ul>\n<li>Excel で複数のセルをコピーし、表の最初のマスに貼り付けると（Ctrl+V）、マスに合わせて入ります。<\/li>\n<li><strong>Copy<\/strong> ボタンを押すと、表を AuditBoard や Excel にそのまま貼り付けられます。<\/li>\n<li>これらの項目は <strong>Test Notes の記入が必須<\/strong> です。<\/li>\n<\/ul>\n<p><strong>Balance Sheet の勘定科目別チェック<\/strong>: <strong>BS Guide<\/strong> タブで39の勘定科目ごとにチェックし、書いたメモは <strong>BS Notes<\/strong> タブでまとめて見られます。<\/p>\n<blockquote>\n<p>入力内容は自動で保存されます（上部の ✓ Saved）。画面の下に <strong>赤い案内バー<\/strong> が出たら保存できていないという意味なので、すぐに <strong>⇧ Export<\/strong> でファイルを保存してから再読み込みしてください。<\/p>\n<p>同じホテルを2つのタブで開くと、<strong>最後に開いたタブだけ<\/strong> で入力できます。もう一方のタブには黄色い案内バーが出ます。そのタブで入力したいときは <strong>「このタブで入力を続ける」<\/strong> を押してください。<\/p>\n<\/blockquote>\n<hr />\n<h2 id=\"g-s4\">4. 進捗と不適合項目の確認<\/h2>\n<ul>\n<li><strong>上部の進捗バー<\/strong>: 終わった項目数 / 全項目数（Hold は未完了として数えます）<\/li>\n<li><strong>Overview<\/strong> タブ: 進捗、<strong>CPA Total Score<\/strong>（Yes ÷ (Yes + No) × 100）、リスク等級別スコア、セクション別の進捗<\/li>\n<li>タブの数字（例: <code>3/13<\/code>）は、終わった項目 / 全項目です。<\/li>\n<\/ul>\n<table>\n<thead>\n<tr>\n<th>見たいもの<\/th>\n<th>タブ<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>No の項目だけ<\/td>\n<td><strong>Findings<\/strong><\/td>\n<\/tr>\n<tr>\n<td>Hold の項目だけ<\/td>\n<td><strong>Hold<\/strong><\/td>\n<\/tr>\n<tr>\n<td>Validation 対象の項目を1画面で処理<\/td>\n<td><strong>✓ Validation<\/strong><\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<hr />\n<h2 id=\"g-s5\">5. バックアップと共有<\/h2>\n<p>入力した内容は <strong>今使っている PC のブラウザ<\/strong> にだけ残ります。ほかの PC では表示されず、ブラウザの履歴を消すと消えることがあるので、必ずバックアップしてください。<\/p>\n<p><strong>自動バックアップ（推奨）<\/strong>: <strong>🛟 Backup → フォルダを選択<\/strong> で OneDrive の中のフォルダを選びます。すると内容が変わるたびに、そのフォルダにバックアップファイルが保存されます。上部のボタンが <strong>🛟 Reconnect<\/strong> と表示されたら、一度押して許可してください。<\/p>\n<p><strong>元に戻す<\/strong>: <strong>🛟 Backup<\/strong> 画面の一覧から戻したい時点を選び、<strong>復元<\/strong> を押すとその時の状態に戻ります。<\/p>\n<p><strong>ファイルでやり取りする<\/strong><\/p>\n<ul>\n<li><strong>⇧ Export<\/strong>: 送るページを選んでファイル（.json）に保存します。このファイルをメールや Teams で送ります。<\/li>\n<li><strong>⇩ Import<\/strong>: 受け取ったファイルを選び、<strong>Merge<\/strong>（今の内容に合わせる）を押します。<strong>Overwrite<\/strong> は、選んだページをファイルの内容で丸ごと置き換えます。<\/li>\n<li>受け取る人は、<strong>同じホテル名・同じタイプ（Full/Focus）<\/strong> を開いてから Import してください。<\/li>\n<\/ul>\n<hr />\n<h2 id=\"g-s6\">6. 出力とその他<\/h2>\n<ul>\n<li><strong>⇓ Excel<\/strong>: 全項目と結果を Excel ファイルに保存します。<\/li>\n<li><strong>🖶 Print<\/strong>: 今見ている画面を印刷します。<\/li>\n<li><strong>言語<\/strong>: 上部の KO / EN / JA<\/li>\n<li><strong>RESET<\/strong>: 今のホテルで今年入力した内容をすべて消します。押す前に ⇧ Export でバックアップしてください。間違えて押した場合は 🛟 Backup から復元できます。<\/li>\n<li><strong>前年の結果を見る<\/strong>: 前年にこの PC でこのダッシュボードを使って監査した場合は、最初の画面の下の <strong>📁 前年の結果を見る（閲覧のみ）<\/strong> を押すと、新しいタブでその結果を見られます（閲覧・⇓ Excel・⇧ Export のみ）。<\/li>\n<li><strong>BSR Checklist<\/strong>: <a href=\"https://jkm-cpa.pages.dev/BSR_Checklist.html\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev/BSR_Checklist.html<\/a> で開くと、BS Guide と BS Notes だけが表示されます。<\/li>\n<\/ul>\n<hr />\n<h2 id=\"g-s7\">7. よくある質問<\/h2>\n<p><strong>Q. 何人かでセクションを分けて入力しました。1人がまとめるには？<\/strong><\/p>\n<ol>\n<li>全員が <strong>同じホテル名・同じタイプ（Full/Focus）<\/strong> で開き、自分の担当セクションだけ入力します。<\/li>\n<li>各自 <strong>⇧ Export<\/strong> で自分のページだけを書き出し、まとめる人に送ります。<\/li>\n<li>まとめる人は同じホテルを開き、受け取ったファイルを1つずつ <strong>⇩ Import → Merge<\/strong> で読み込みます。<\/li>\n<\/ol>\n<blockquote>\n<p>⚠️ まとめるときは <strong>Overwrite を使わないでください。<\/strong> 先に読み込んだ人の内容が消えることがあります。<\/p>\n<\/blockquote>\n<p><strong>Q. ホテル名を間違えて入力し、空のホテルができました。<\/strong><br />\nA. 間違えたホテルで <strong>⇧ Export<\/strong> → 正しいホテルに切り替えて <strong>⇩ Import → Merge<\/strong> で読み込むと合わさります。間違えたホテルは一覧の × で隠せます。<\/p>\n<p><strong>Q. 間違えて消した／間違ったファイルを読み込みました。<\/strong><br />\nA. <strong>🛟 Backup<\/strong> → 一覧からその前の時点を選んで <strong>復元<\/strong> を押してください。<\/p>\n<p><strong>Q. 赤い案内バーが出ました。<\/strong><br />\nA. 保存できていないという意味です。すぐに <strong>⇧ Export<\/strong> でファイルを保存して再読み込みしてください。それでも続く場合は <strong>🛟 Backup<\/strong> から復元してください。<\/p>\n<hr />\n<h2 id=\"g-s8\">ひと目でわかる操作<\/h2>\n<table>\n<thead>\n<tr>\n<th>やりたいこと<\/th>\n<th>操作<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>入る<\/td>\n<td><a href=\"https://jkm-cpa.pages.dev\" target=\"_blank\" rel=\"noopener noreferrer\">https://jkm-cpa.pages.dev<\/a> → 会社メール → 6桁コード<\/td>\n<\/tr>\n<tr>\n<td>新しいホテルを始める<\/td>\n<td>+ Add New Hotel → Full / Focus → ホテル名 → Start →<\/td>\n<\/tr>\n<tr>\n<td>ホテルの切り替え<\/td>\n<td>🏨 ボタン<\/td>\n<\/tr>\n<tr>\n<td>今年の CSA 結果を入れる<\/td>\n<td>Prep タブ → 🧾 CSA 結果をアップロード → 適用<\/td>\n<\/tr>\n<tr>\n<td>準備書類のチェック<\/td>\n<td>Prep タブ<\/td>\n<\/tr>\n<tr>\n<td>結果の入力<\/td>\n<td>セクションタブ → 項目 → Yes / No / N/A / Hold<\/td>\n<\/tr>\n<tr>\n<td>Balance Sheet の科目別チェック<\/td>\n<td>BS Guide / BS Notes タブ<\/td>\n<\/tr>\n<tr>\n<td>進捗・スコア<\/td>\n<td>進捗バー、Overview タブ<\/td>\n<\/tr>\n<tr>\n<td>No / Hold の項目<\/td>\n<td>Findings / Hold タブ<\/td>\n<\/tr>\n<tr>\n<td>自動バックアップ・元に戻す<\/td>\n<td>🛟 Backup<\/td>\n<\/tr>\n<tr>\n<td>ファイルを送る / 受け取る<\/td>\n<td>⇧ Export / ⇩ Import → Merge<\/td>\n<\/tr>\n<tr>\n<td>Excel に保存<\/td>\n<td>⇓ Excel<\/td>\n<\/tr>\n<tr>\n<td>このガイド<\/td>\n<td>❓ 利用ガイド<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<hr />\n<p><em>作成: Rebecca Lee (Conrad Seoul Finance)<\/em><\/p>"}, "label": {"ko": "❓ 사용설명서", "en": "❓ Guide", "ja": "❓ 利用ガイド"}, "ui": {"ko": {"close": "닫기", "print": "🖶 인쇄", "toc": "목차"}, "en": {"close": "Close", "print": "🖶 Print", "toc": "Contents"}, "ja": {"close": "閉じる", "print": "🖶 印刷", "toc": "目次"}}};
-var _gdLang=null;
-function _gdRender(l){
-  _gdLang=GUIDE.html[l]?l:'en';
-  var b=document.getElementById('gd-body'),u=GUIDE.ui[_gdLang];
-  b.innerHTML=GUIDE.html[_gdLang];
-  var hs=b.querySelectorAll('h2'),toc=document.createElement('div');toc.className='gd-toc';
-  var lb=document.createElement('b');lb.textContent=u.toc;toc.appendChild(lb);
-  hs.forEach(function(h){var a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent;
-    a.onclick=function(e){e.preventDefault();h.scrollIntoView({behavior:'smooth',block:'start'});};toc.appendChild(a);});
-  var h1=b.querySelector('h1');if(h1&&h1.nextSibling)b.insertBefore(toc,h1.nextSibling);else b.insertBefore(toc,b.firstChild);
-  document.getElementById('gd-title').textContent=GUIDE.label[_gdLang].replace('❓ ','');
-  document.getElementById('gd-close').textContent='✕ '+u.close;
-  document.getElementById('gd-print').textContent=u.print;
-  document.querySelectorAll('#guide-modal [data-gl]').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-gl')===_gdLang);});
-  b.scrollTop=0;
-}
+/* User guide button (generated by build_guide.py): the guide is its own page, guide.html, opened in a new tab. */
+var GUIDE={"label": {"ko": "❓ 사용설명서", "en": "❓ Guide", "ja": "❓ 利用ガイド"}};
+function _gdLang(){return (typeof lang!=='undefined'&&GUIDE.label[lang])?lang:'en';}
 function openGuide(){
-  _gdRender(typeof lang!=='undefined'?lang:'en');
-  document.getElementById('guide-modal').classList.add('open');
-  document.getElementById('gd-close').focus();
+  var url='guide.html?lang='+_gdLang(),w=null;
+  try{w=window.open(url,'cpa-guide');}catch(e){}
+  if(w){try{w.focus();}catch(e){}return;}
+  var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.parentNode.removeChild(a);
 }
-function closeGuide(){document.getElementById('guide-modal').classList.remove('open');}
-function _gdBtn(){var b=document.getElementById('guide-btn');if(b)b.textContent=GUIDE.label[(typeof lang!=='undefined'&&GUIDE.label[lang])?lang:'en'];}
+function _gdBtn(){var b=document.getElementById('guide-btn');if(b)b.textContent=GUIDE.label[_gdLang()];}
 (function(){
-  document.querySelectorAll('#guide-modal [data-gl]').forEach(function(x){x.onclick=function(){_gdRender(x.getAttribute('data-gl'));};});
-  document.getElementById('gd-close').onclick=closeGuide;
-  document.getElementById('gd-print').onclick=function(){document.body.classList.add('print-guide');window.print();};
-  window.addEventListener('afterprint',function(){document.body.classList.remove('print-guide');});
-  document.getElementById('guide-modal').addEventListener('click',function(e){if(e.target===this)closeGuide();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('guide-modal').classList.contains('open'))closeGuide();});
   if(typeof setLang==='function'){var _sl=setLang;setLang=function(l){_sl(l);_gdBtn();};}
   _gdBtn();
 })();
