@@ -601,7 +601,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v20';
+var APP_VERSION='2027.v21';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -1000,6 +1000,69 @@ function _buildVisualGrid(table){
   });
   return grid;
 }
+/* 2027.v21: drag across test sheet cells to select several (blue), then Delete / Backspace clears them all.
+   Esc, a click elsewhere or any other key ends the selection. */
+var _tsSel=null,_tsDrag=null;
+(function(){var st=document.createElement('style');st.textContent='input.ts-inp.ts-sel{background:#dbe7ff!important;box-shadow:inset 0 0 0 1px #6b8fd6}';document.head.appendChild(st);})();
+function _tsPos(vg,inp){for(var i=0;i<vg.length;i++)for(var j=0;j<(vg[i]||[]).length;j++)if(vg[i][j]===inp)return [i,j];return null;}
+function _tsSelClear(){if(_tsSel){_tsSel.cells.forEach(function(x){x.classList.remove('ts-sel');});_tsSel=null;}}
+function _tsSelSet(table,vg,a,b){
+  _tsSelClear();
+  /* the rectangle between the two cells, grown until every merged cell inside it is covered whole (like Excel) */
+  var r0=Math.min(a[0],b[0]),r1=Math.max(a[0],b[0]),c0=Math.min(a[1],b[1]),c1=Math.max(a[1],b[1]),grown=true,cells;
+  var span=function(x){var s=null;for(var i=0;i<vg.length;i++)for(var j=0;j<(vg[i]||[]).length;j++)if(vg[i][j]===x){
+    if(!s)s=[i,i,j,j];else{s[0]=Math.min(s[0],i);s[1]=Math.max(s[1],i);s[2]=Math.min(s[2],j);s[3]=Math.max(s[3],j);}}return s;};
+  while(grown){
+    grown=false;cells=[];
+    for(var r=r0;r<=r1;r++)for(var c=c0;c<=c1;c++){var x=vg[r]&&vg[r][c];if(x&&cells.indexOf(x)<0)cells.push(x);}
+    cells.forEach(function(x){var s=span(x);if(!s)return;
+      if(s[0]<r0){r0=s[0];grown=true;}if(s[1]>r1){r1=s[1];grown=true;}if(s[2]<c0){c0=s[2];grown=true;}if(s[3]>c1){c1=s[3];grown=true;}});
+  }
+  cells.forEach(function(x){x.classList.add('ts-sel');});
+  _tsSel={table:table,cells:cells};
+}
+document.addEventListener('mousedown',function(e){
+  var inp=e.target;
+  if(!inp||!inp.classList||!inp.classList.contains('ts-inp')){_tsSelClear();_tsDrag=null;return;}
+  if(e.button!==0)return;
+  _tsSelClear();
+  var table=inp.closest('table');if(!table)return;
+  var vg=_buildVisualGrid(table),p=_tsPos(vg,inp);
+  _tsDrag=p?{table:table,vg:vg,a:p,inp:inp}:null;
+});
+document.addEventListener('mouseover',function(e){
+  var d=_tsDrag;if(!d)return;
+  if(!(e.buttons&1)){_tsDrag=null;return;}
+  var inp=e.target;
+  if(!inp||!inp.classList||!inp.classList.contains('ts-inp')||inp.closest('table')!==d.table)return;
+  var p=_tsPos(d.vg,inp);if(!p)return;
+  if(inp===d.inp&&!_tsSel)return;
+  _tsSelSet(d.table,d.vg,d.a,p);
+  try{var q=d.inp.value.length;d.inp.setSelectionRange(q,q);}catch(x){}
+});
+document.addEventListener('mouseup',function(){_tsDrag=null;});
+document.addEventListener('keydown',function(e){
+  if(!_tsSel)return;
+  if((e.key==='Delete'||e.key==='Backspace')&&_tsSel.cells.length>1){
+    e.preventDefault();e.stopImmediatePropagation();
+    if(!_canEdit()){_tsSelClear();return;}
+    var n=0;
+    _tsSel.cells.forEach(function(el){
+      var m=(el.getAttribute('oninput')||'').match(/saveTestCell\('?([^,']+)'?,(\d+),(\d+),/);
+      if(!m)return;
+      if(el.value!=='')n++;
+      el.value='';saveTestCell(m[1],parseInt(m[2],10),parseInt(m[3],10),'');
+    });
+    _tsSelClear();
+    _toast(_ui('tsCleared',{n:n}));
+    return;
+  }
+  if(e.key==='Shift'||e.key==='Control'||e.key==='Meta'||e.key==='Alt')return;
+  _tsSelClear();
+},true);
+Object.assign(_UI.ko,{tsCleared:'{n}칸을 지웠습니다'});
+Object.assign(_UI.en,{tsCleared:'{n} cell(s) cleared'});
+Object.assign(_UI.ja,{tsCleared:'{n} マスを消去しました'});
 /* 2027.v20: Enter / arrow keys move between test sheet cells, like Excel. Enter = down (Shift+Enter = up), ↑ ↓ = up / down,
    ← → = left / right once the cursor is at the start / end of the text. Merged cells (rowspan) count as one cell. */
 document.addEventListener('keydown',function(e){
@@ -1470,7 +1533,7 @@ function buildNav(){
   var prc=(viewMode==='prep')?' active ftab':' ftab';
   var prepReady=getAuditData().filter(function(i){return prepChecks[i.id];}).length;
   html+='<div class="tab'+prc+'" onclick="selPrep()" style="color:#1a6645">Prep'
-    +'<span class="tn" style="background:#d4edda;color:#1a6645">'+prepReady+'</span></div>';
+    +'<span class="tn" id="prep-tn" style="background:#d4edda;color:#1a6645">'+prepReady+'/'+getAuditData().length+'</span></div>';
   getAuditSecs().forEach(function(s){
     var si=getAuditData().filter(function(i){return i.section===s;});
     var done=si.filter(function(i){return results[i.id];}).length;
@@ -1522,7 +1585,8 @@ function updPrg(){
     '<div class="prg-s"><span class="pdot" style="background:#3C6E58"></span>Yes: '+yc+'</div>'
     +'<div class="prg-s"><span class="pdot" style="background:#9C4B3E"></span>No: '+nc+'</div>'
     +'<div class="prg-s"><span class="pdot" style="background:#8B93A0"></span>N/A: '+ac+'</div>'
-    +'<div class="prg-s"><span class="pdot" style="background:#dee2e6"></span>Pending: '+(total-done)+'</div>';
+    +'<div class="prg-s"><span class="pdot" style="background:#dee2e6"></span>Pending: '+(total-done)+'</div>'
+    +'<div class="prg-s" id="prg-score" style="margin-left:auto;font-size:12px;font-weight:700;color:#1B2A41">CPA Total Score&nbsp;<span style="font-size:14px;color:'+(yc+nc?'#3C6E58':'#8B93A0')+'">'+(yc+nc?(yc/(yc+nc)*100).toFixed(2)+'%':'—')+'</span></div>';
   // BS Guide separate progress
   if(typeof bsData!=='undefined'){
     var bsTotal=bsData.length;
@@ -1692,7 +1756,7 @@ function buildRP(){
     +'<button class="rsb rby'+(res==='yes'?' act':'')+'" onclick="setRes('+qid+',\'yes\')">Yes</button>'
     +'<button class="rsb rbn'+(res==='no'?' act':'')+'" onclick="setRes('+qid+',\'no\')">No</button>'
     +'<button class="rsb rbna'+(res==='na'?' act':'')+'" onclick="setRes('+qid+',\'na\')">N/A</button>'
-    +'<button class="rsb rbhold'+(res==='hold'?' act':'')+'" onclick="setRes('+qid+',\'hold\')">'+(lang==='ko'?'판정 보류':lang==='ja'?'保留':'Hold')+'</button>'
+    +'<button class="rsb rbhold'+(res==='hold'?' act':'')+'" onclick="setRes('+qid+',\'hold\')">'+'Hold</button>'
     +'</div>'
     +valWarnHtml
     +'<div class="irow">'
@@ -1799,6 +1863,7 @@ function savePrepCheck(id,v){
   _lsSet(hotelKey('cpa_prep'),JSON.stringify(prepChecks));
   buildPrepView();
   updPrepInline(id);
+  buildNav();
 }
 function resetPrepChecks(){
   if(!_canEdit())return;
@@ -1808,6 +1873,7 @@ function resetPrepChecks(){
   _lsSet(hotelKey('cpa_prep'),'{}');
   _lsSet(hotelKey('cpa_gen_prep'),'{}');
   buildPrepView();
+  buildNav();
 }
 function selPrep(){
   viewMode='prep';
@@ -3231,7 +3297,7 @@ function buildValidation(){
         +'<button class="val-rb'+(res==='yes'?' vy':'')+'" onclick="setRes('+qid+',\'yes\')">YES</button>'
         +'<button class="val-rb'+(res==='no'?' vn':'')+'" onclick="setRes('+qid+',\'no\')">NO</button>'
         +'<button class="val-rb'+(res==='na'?' vna':'')+'" onclick="setRes('+qid+',\'na\')">N/A</button>'
-        +'<button class="val-rb'+(res==='hold'?' vhd':'')+'" onclick="setRes('+qid+',\'hold\')">'+(lang==='ko'?'보류':lang==='ja'?'保留':'HOLD')+'</button>'
+        +'<button class="val-rb'+(res==='hold'?' vhd':'')+'" onclick="setRes('+qid+',\'hold\')">'+'HOLD</button>'
         +'</div>'
         +'</div>'
         +(tsHtml||'')
@@ -5105,7 +5171,7 @@ if(sessionStorage.getItem('cpa_auth')==='1'){
 }
 setInterval(_flush,30000);
 window.addEventListener('beforeunload',function(e){
-  if(window._cpaAgg)return;
+  if(window._cpaAgg||window._extNav)return;
   _flush();
   if(!currentHotel||READ_ONLY||_viewOnly)return;
   /* no warning when everything is saved here and the backup folder already holds the same content */
@@ -5156,14 +5222,14 @@ window.addEventListener('beforeunload',function(e){
 <script>
 /* 2027.v19 Pre-audit document request.
    ✉ in the Prep tab builds a request PDF (English) in which the hotel picks DocMX / File / Paper for each document
-   and can add a remark, and an Outlook draft (.eml, X-Unsent) with that PDF attached. The hotel's filled-in PDF can be
+   and can add a remark, and a new Outlook email (mailto:) with the request text; the PDF is downloaded to attach. The hotel's filled-in PDF can be
    read back: its choices replace the Doc-mx / File / Paper marks and its remarks are added to the Prep remarks.
    pdf-lib is loaded from a CDN only when one of these buttons is used (pinned version + SRI). */
 Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목록을 PDF로 만들어 호텔에 보낼 메일을 만듭니다',
   rqTitle:'✉ 호텔에 자료 요청',rqSub:'준비 서류 목록을 PDF로 만들어 메일에 첨부합니다. 호텔은 서류마다 DocMX / File / Paper 중 하나를 고르고 PDF를 저장해 회신합니다. File은 목록 번호로 파일 이름을 붙여 준비되는 대로 메일이나 공유 폴더로 보내고, DocMX는 문서 이름을, Paper는 가져다 줄 날짜를 Remark에 적도록 메일과 PDF에 안내됩니다. (PDF와 메일 내용은 영어로 만들어집니다)',
   rqScope:'보낼 항목',rqPend:'아직 준비 안 된 항목만 ({n}개)',rqAll:'전체 ({n}개)',rqDue:'회신 기한 (선택)',rqTo:'받는 사람 이메일 (선택, 여러 명은 ; 로 구분)',
   rqEml:'✉ Outlook 메일 만들기',rqPdf:'⇓ PDF만 저장',rqClose:'닫기',
-  rqEmlDone:'메일 파일(.eml)을 내려받았습니다. 그 파일을 열면 PDF가 첨부된 Outlook 새 메일이 열립니다. 받는 사람과 내용을 확인하고 보내기를 누르세요. 새 메일로 열리지 않으면 「⇓ PDF만 저장」으로 받아 직접 첨부하세요.',
+  rqEmlDone:'Outlook 새 메일을 열고 요청 PDF를 내려받았습니다. 내려받은 PDF를 메일 창에 끌어다 놓아 첨부한 뒤 보내기를 누르세요. 메일 창이 열리지 않으면 브라우저 위쪽에 뜬 「열기」를 누르세요.',
   rqPdfDone:'PDF를 내려받았습니다. 메일에 첨부해 보내세요.',
   rqReplyH:'호텔이 회신한 PDF를 받았다면',rqReply:'📥 회신 PDF 불러오기',
   rqLoading:'PDF를 만드는 중…',rqLibErr:'PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.',rqNone:'보낼 항목이 없습니다.',
@@ -5176,7 +5242,7 @@ Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hote
   rqTitle:'✉ Request documents from the hotel',rqSub:'The document list is made into a PDF and attached to an email. The hotel picks DocMX / File / Paper for each document and sends the saved PDF back. The email and PDF ask the hotel to name files with their number in the list and send them by email or a shared folder as they are ready (File), and to write the document name (DocMX) or the date the paper copy can be provided (Paper) in the Remark column.',
   rqScope:'Items to send',rqPend:'Only items not yet ready ({n})',rqAll:'All items ({n})',rqDue:'Reply by (optional)',rqTo:'To (optional; separate several with ;)',
   rqEml:'✉ Create Outlook email',rqPdf:'⇓ Save PDF only',rqClose:'Close',
-  rqEmlDone:'The email file (.eml) was downloaded. Open it and a new Outlook email opens with the PDF attached. Check the recipients and text, then click Send. If it does not open as a new email, use “⇓ Save PDF only” and attach the PDF yourself.',
+  rqEmlDone:'A new Outlook email was opened and the request PDF was downloaded. Drag the downloaded PDF into the email to attach it, then click Send. If no email window opens, click “Open” in the prompt at the top of the browser.',
   rqPdfDone:'The PDF was downloaded. Attach it to your email.',
   rqReplyH:'Received the hotel’s reply PDF?',rqReply:'📥 Load reply PDF',
   rqLoading:'Making the PDF…',rqLibErr:'The PDF tool could not be loaded. Check the internet connection and try again.',rqNone:'There are no items to send.',
@@ -5189,7 +5255,7 @@ Object.assign(_UI.ja,{rqBtn:'✉ 資料依頼メール',rqTip:'準備書類リ�
   rqTitle:'✉ ホテルへの資料依頼',rqSub:'準備書類リストを PDF にしてメールに添付します。ホテルは書類ごとに DocMX / File / Paper のどれかを選び、PDF を保存して返信します。File はリストの番号をファイル名に付けて準備でき次第メールか共有フォルダで送り、DocMX は文書名を、Paper は持参できる日付を Remark に書くよう、メールと PDF で案内されます。（PDF とメールは英語で作成されます）',
   rqScope:'送る項目',rqPend:'まだ準備できていない項目のみ（{n} 件）',rqAll:'すべて（{n} 件）',rqDue:'返信期限（任意）',rqTo:'宛先メール（任意、複数は ; で区切る）',
   rqEml:'✉ Outlook メールを作成',rqPdf:'⇓ PDF のみ保存',rqClose:'閉じる',
-  rqEmlDone:'メールファイル（.eml）をダウンロードしました。開くと PDF が添付された Outlook の新規メールが開きます。宛先と本文を確認して送信してください。新規メールとして開かない場合は「⇓ PDF のみ保存」で PDF を保存し、手動で添付してください。',
+  rqEmlDone:'Outlook の新規メールを開き、依頼 PDF をダウンロードしました。ダウンロードした PDF をメール画面にドラッグして添付し、送信してください。メール画面が開かない場合は、ブラウザ上部に出た「開く」を押してください。',
   rqPdfDone:'PDF をダウンロードしました。メールに添付して送ってください。',
   rqReplyH:'ホテルから返信 PDF を受け取ったら',rqReply:'📥 返信 PDF を読み込む',
   rqLoading:'PDF を作成中…',rqLibErr:'PDF ツールを読み込めませんでした。インターネット接続を確認して、もう一度押してください。',rqNone:'送る項目がありません。',
@@ -5351,33 +5417,29 @@ function _rqBuild(P,rows,o){
   });
 }
 function _rqB64(u8){var s='',CH=0x8000;for(var i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));return btoa(s);}
-function _rqB64s(str){return _rqB64(new TextEncoder().encode(str));}
-function _rqL76(b){return b.replace(/.{1,76}/g,function(m){return m+'\r\n';});}
-function _rqEml(pdf,fname,o){
-  var B='=_cpa_'+Date.now().toString(36),hotel=currentHotel||'';
-  var to=String(o.to||'').split(/[;,\s]+/).filter(function(a){return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a);}).join(', ');
+/* 2027.v21: the email is opened as a mailto: new message (Edge flags downloaded .eml files as dangerous);
+   the PDF is downloaded alongside and dragged into the message. */
+function _rqMailto(o){
+  var to=String(o.to||'').split(/[;,\s]+/).filter(function(a){return /^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(a);});
   var ad=_rqDate((document.getElementById('hi-date')||{}).value),due=_rqDate(o.due),aud=(document.getElementById('hi-auditor')||{}).value||'';
-  var e=function(s){return _esc(s);};
-  var body='<html><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1a1a2e">'
-    +'<p>Dear Finance Team,</p>'
-    +'<p>In preparation for the CPA peer audit'+(ad?' on <b>'+e(ad)+'</b>':'')+', please find attached the list of documents we will need to review ('+o.n+' items).</p>'
-    +'<p>For each item, please select in the attached PDF how it will be provided and complete the Remark column as follows:</p>'
-    +'<ul>'
-    +'<li><b>File</b> &ndash; please name each file starting with its number in the list (e.g. &ldquo;4_AP Aging Report&rdquo;) and send the files by email or via a shared folder as soon as they are ready.</li>'
-    +'<li><b>DocMX</b> &ndash; please enter the document name in DocMX in the Remark column.</li>'
-    +'<li><b>Paper</b> &ndash; please enter in the Remark column the date the hard copy can be provided.</li>'
-    +'</ul>'
-    +'<p>Once completed, please save the PDF and send it back to me'+(due?' by <b>'+e(due)+'</b>':'')+'.</p>'
-    +'<p>Thank you for your support, and please let me know if you have any questions.</p>'
-    +'<p>Best regards,'+(aud?'<br>'+e(aud):'')+'</p></body></html>';
-  var subj='CPA Pre-Audit Document Request - '+hotel;
-  var L=['X-Unsent: 1'];
-  if(to)L.push('To: '+to);
-  L.push('Subject: =?UTF-8?B?'+_rqB64s(subj)+'?=','MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+B+'"','',
-    '--'+B,'Content-Type: text/html; charset=UTF-8','Content-Transfer-Encoding: base64','',_rqL76(_rqB64s(body)),
-    '--'+B,'Content-Type: application/pdf; name="'+fname+'"','Content-Disposition: attachment; filename="'+fname+'"','Content-Transfer-Encoding: base64','',_rqL76(_rqB64(pdf)),
-    '--'+B+'--','');
-  return L.join('\r\n');
+  var L=['Dear Finance Team,','',
+    'In preparation for the CPA peer audit'+(ad?' on '+ad:'')+', please find attached the list of documents we will need to review ('+o.n+' items).','',
+    'For each item, please select in the attached PDF how it will be provided and complete the Remark column as follows:',
+    '- File: please name each file starting with its number in the list (e.g. "4_AP Aging Report") and send the files by email or via a shared folder as soon as they are ready.',
+    '- DocMX: please enter the document name in DocMX in the Remark column.',
+    '- Paper: please enter in the Remark column the date the hard copy can be provided.','',
+    'Once completed, please save the PDF and send it back to me'+(due?' by '+due:'')+'.','',
+    'Thank you for your support, and please let me know if you have any questions.','',
+    'Best regards,'];
+  if(aud)L.push(aud);
+  return 'mailto:'+to.map(encodeURIComponent).join(',').replace(/%40/g,'@')
+    +'?subject='+encodeURIComponent('CPA Pre-Audit Document Request - '+(currentHotel||''))
+    +'&body='+encodeURIComponent(L.join('\r\n'));
+}
+/* opens the mail app; the leave-page warning is skipped for this click (it is not leaving the page) */
+function _rqGo(url){
+  window._extNav=true;setTimeout(function(){window._extNav=false;},3000);
+  var a=document.createElement('a');a.href=url;a.style.display='none';document.body.appendChild(a);a.click();a.parentNode.removeChild(a);
 }
 function _rqSave(blob,name){
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.style.display='none';
@@ -5415,10 +5477,10 @@ function _rqMake(eml){
   if(!rows.length){msg.style.color='#9C4B3E';msg.textContent=_ui('rqNone');return;}
   msg.style.color='#495057';msg.textContent=_ui('rqLoading');
   btns.forEach(function(b){if(b)b.disabled=true;});
+  if(eml)_rqGo(_rqMailto({to:to,due:due,n:rows.length}));   /* right away, while the click still counts as the user's */
   _rqLib().then(function(P){return _rqBuild(P,rows,{due:due});}).then(function(bytes){
-    var fname=_rqFile()+'.pdf';
-    if(eml){_rqSave(new Blob([_rqEml(bytes,fname,{to:to,due:due,n:rows.length})],{type:'message/rfc822'}),_rqFile()+'.eml');msg.textContent=_ui('rqEmlDone');}
-    else{_rqSave(new Blob([bytes],{type:'application/pdf'}),fname);msg.textContent=_ui('rqPdfDone');}
+    _rqSave(new Blob([bytes],{type:'application/pdf'}),_rqFile()+'.pdf');
+    msg.textContent=_ui(eml?'rqEmlDone':'rqPdfDone');
     msg.style.color='#2f6f73';
   }).catch(function(err){
     msg.style.color='#9C4B3E';msg.textContent=(err&&err.message==='lib')?_ui('rqLibErr'):String((err&&err.message)||err);
