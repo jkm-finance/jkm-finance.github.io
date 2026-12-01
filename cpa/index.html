@@ -269,6 +269,12 @@ body.dash-scroll #db{overflow-y:visible!important;overflow-x:hidden;min-height:0
 .prep-remark input::placeholder{color:var(--mu)}
 .prep-txt-wrap{flex:1;min-width:0}
 .prep-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.prep-pick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
+.prep-pick-l{font-size:11px;font-weight:700;color:#1B2A41;white-space:nowrap}
+.prep-pick input[type=text]{flex:1;min-width:180px;max-width:420px;padding:3px 7px;border:1px solid #c8a96e;border-radius:4px;font-size:11px;font-family:inherit;background:#fffdf6}
+.prep-pick input[type=date]{padding:3px 5px;border:1px solid #c8a96e;border-radius:4px;font-size:12px;font-family:inherit;width:30px;cursor:pointer;background:#fffdf6}
+.prep-pick input[type=date]::-webkit-datetime-edit{display:none}
+@media print{.prep-pick input[type=date]{display:none}}
 .prep-period,.prep-dmxref{font-size:10px;color:var(--mu);background:#f0f2f5;border-radius:3px;padding:1px 5px;line-height:1.5;white-space:nowrap}
 .prep-period{color:#0d6efd}
 .prep-dmxref{color:#6f42c1}
@@ -601,7 +607,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v23';
+var APP_VERSION='2027.v24';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -612,8 +618,8 @@ var AGG_ON=false;
    are switched off: auditors only receive this year's CSA material. true turns it back on (the code is kept). */
 var PRIOR_ON=false;
 var _YB=VIEW_YEAR===2026
-  ?{cpa2026v2:'cpa2026v2',cpa_prep:'cpa_prep',cpa_prep_types:'cpa_prep_types',cpa_prep_remarks:'cpa_prep_remarks',cpa_ts:'cpa_ts',cpa_gen_prep:'cpa_gen_prep',cpa_prior:'cpa_prior',cpa_csa:'cpa_csa'}
-  :{cpa2026v2:'cpa2027',cpa_prep:'cpa2027_prep',cpa_prep_types:'cpa2027_prep_types',cpa_prep_remarks:'cpa2027_prep_remarks',cpa_ts:'cpa2027_ts',cpa_gen_prep:'cpa2027_gen_prep',cpa_prior:'cpa2027_prior',cpa_csa:'cpa2027_csa'};
+  ?{cpa2026v2:'cpa2026v2',cpa_prep:'cpa_prep',cpa_prep_types:'cpa_prep_types',cpa_prep_remarks:'cpa_prep_remarks',cpa_prep_picks:'cpa_prep_picks',cpa_ts:'cpa_ts',cpa_gen_prep:'cpa_gen_prep',cpa_prior:'cpa_prior',cpa_csa:'cpa_csa'}
+  :{cpa2026v2:'cpa2027',cpa_prep:'cpa2027_prep',cpa_prep_types:'cpa2027_prep_types',cpa_prep_remarks:'cpa2027_prep_remarks',cpa_prep_picks:'cpa2027_prep_picks',cpa_ts:'cpa2027_ts',cpa_gen_prep:'cpa2027_gen_prep',cpa_prior:'cpa2027_prior',cpa_csa:'cpa2027_csa'};
 var _GK=VIEW_YEAR===2026
   ?{hotels:'cpa2026_hotels__',hidden:'cpa2026_hidden_hotels',lastHotel:'cpa_last_hotel',lastSvc:'cpa_last_svc_type',fsLen:'cpa_fs_len__',safety:'cpa2026_safety',agg:'cpa2026_agg'}
   :{hotels:'cpa2027_hotels__',hidden:'cpa2027_hidden_hotels',lastHotel:'cpa2027_last_hotel',lastSvc:'cpa2027_last_svc_type',fsLen:'cpa2027_fs_len__',safety:'cpa2027_safety',agg:'cpa2027_agg'};
@@ -679,6 +685,10 @@ var _UI={
 Object.assign(_UI.ko,{"csBtn": "🧾 CSA 결과 올리기", "csBtnOn": "🧾 CSA 결과 ✓", "csTip": "AuditBoard에서 내려받은 이 호텔의 CSA 결과(Excel 또는 zip)를 올리면, 연결된 CPA 문항마다 CSA 결과와 코멘트가 참고로 표시됩니다.", "csTitle": "🧾 올해 CSA 결과 (호텔 자가평가)", "csItem": "올해 CSA 결과 · 참고", "csItemNone": "올해 CSA 결과 없음", "csNotes": "CSA Testing Notes", "csMatched": "CPA 문항 연결", "csRows": "CSA 행", "csFuzzy": "문구가 조금 달라 비슷한 문항으로 연결", "csMissed": "CPA 대상인데 연결 못 한 행", "csNoMatch": "이 파일에서 CPA와 연결되는 CSA 문항(Work Step + Response)을 찾지 못했습니다. AuditBoard에서 내려받은 그 호텔의 CSA 결과 Excel(Work Step · Response · Testing Notes 열) 또는 zip을 골라 주세요.", "csEmpty": "연결된 문항에 결과(Response)가 없습니다. CSA가 끝난 AuditBoard 파일인지 확인해 주세요.", "csReplace": "이미 불러온 CSA 결과가 있습니다. 이 파일로 바꿉니다.", "csDone": "CSA 결과 {n}문항을 연결했습니다.", "csClearQ": "이 호텔의 CSA 결과를 지울까요? (지우기 직전 상태는 복원 지점에 저장됩니다)", "csLoaded": "{f} · {d} 불러옴 · {n}문항", "csNoList": "CSA에서 No로 답한 항목", "csNoNone": "CSA에서 No로 답한 항목이 없습니다.", "csReading": "CSA 파일 읽는 중… {n}/{t}", "csPrep": "CPA 문항 {n}개에 CSA 결과가 연결되어 있습니다 (각 문항 Result 아래에 참고로 표시)."});
 Object.assign(_UI.en,{"csBtn": "🧾 Upload CSA results", "csBtnOn": "🧾 CSA results ✓", "csTip": "Upload this hotel's CSA results downloaded from AuditBoard (Excel or zip): each linked CPA item then shows the CSA result and comment for reference.", "csTitle": "🧾 This year’s CSA results (hotel self-assessment)", "csItem": "This year’s CSA result · for reference", "csItemNone": "No CSA result this year", "csNotes": "CSA Testing Notes", "csMatched": "Linked CPA items", "csRows": "CSA rows", "csFuzzy": "Linked by similar wording (text changed slightly)", "csMissed": "CPA rows that could not be linked", "csNoMatch": "No CSA work steps (Work Step + Response) linked to CPA were found in this file. Choose the hotel's CSA result Excel from AuditBoard (Work Step · Response · Testing Notes columns) or its zip.", "csEmpty": "The linked items have no result (Response). Check that the AuditBoard file is from a finished CSA.", "csReplace": "CSA results are already loaded. They are replaced by this file.", "csDone": "CSA results linked to {n} items.", "csClearQ": "Clear the CSA results of this hotel? (The state just before is kept as a restore point.)", "csLoaded": "{f} · loaded {d} · {n} items", "csNoList": "Items answered No in the CSA", "csNoNone": "No item was answered No in the CSA.", "csReading": "Reading the CSA file… {n}/{t}", "csPrep": "{n} CPA items have a linked CSA result (shown under each item's Result, for reference)."});
 Object.assign(_UI.ja,{"csBtn": "🧾 CSA 結果をアップロード", "csBtnOn": "🧾 CSA 結果 ✓", "csTip": "AuditBoard からダウンロードしたこのホテルの CSA 結果（Excel または zip）をアップロードすると、対応する CPA 項目ごとに CSA の結果とコメントが参考として表示されます。", "csTitle": "🧾 今年の CSA 結果（ホテル自己評価）", "csItem": "今年の CSA 結果・参考", "csItemNone": "今年の CSA 結果なし", "csNotes": "CSA Testing Notes", "csMatched": "CPA 項目との対応", "csRows": "CSA の行", "csFuzzy": "文言が少し異なるため類似項目で対応", "csMissed": "CPA 対象だが対応できなかった行", "csNoMatch": "このファイルに CPA と対応する CSA 項目（Work Step + Response）が見つかりません。AuditBoard からダウンロードしたそのホテルの CSA 結果 Excel（Work Step・Response・Testing Notes 列）または zip を選んでください。", "csEmpty": "対応した項目に結果（Response）がありません。CSA が完了した AuditBoard ファイルか確認してください。", "csReplace": "CSA 結果はすでに読み込まれています。このファイルで置き換えます。", "csDone": "CSA 結果を {n} 項目に対応付けました。", "csClearQ": "このホテルの CSA 結果を消去しますか？（消去直前の状態は復元ポイントに保存されます）", "csLoaded": "{f}・{d} 読込・{n} 項目", "csNoList": "CSA で No と回答した項目", "csNoNone": "CSA で No と回答した項目はありません。", "csReading": "CSA ファイルを読み込み中… {n}/{t}", "csPrep": "CPA {n} 項目に CSA の結果が対応付けられています（各項目の Result の下に参考表示）。"});
+/* 2027.v24: dates / samples the auditor picks for a prep document (e.g. "High Balance Report — 3 days") */
+Object.assign(_UI.ko,{ppLbl:'Auditor 선택',ppPh:'날짜를 고르거나 입력 (예: 3 Feb, 15 Mar, 22 Apr)',ppAdd:'날짜 고르기 (고를 때마다 뒤에 추가)'});
+Object.assign(_UI.en,{ppLbl:'Auditor’s pick',ppPh:'Pick dates or type (e.g. 3 Feb, 15 Mar, 22 Apr)',ppAdd:'Pick a date (each pick is added)'});
+Object.assign(_UI.ja,{ppLbl:'Auditor 指定',ppPh:'日付を選ぶか入力（例: 3 Feb, 15 Mar, 22 Apr）',ppAdd:'日付を選ぶ（選ぶたびに追加）'});
 function _ui(k,v){var L=(typeof lang!=='undefined'&&_UI[lang])?lang:'en';var t=_UI[L][k];if(t==null)t=_UI.en[k];if(t==null)return k;if(v)Object.keys(v).forEach(function(n){t=t.split('{'+n+'}').join(v[n]);});return t;}
 var _saveErr='',_loadBlocked=false,_viewOnly=false,_dirty=false;
 function _canEdit(){return !READ_ONLY&&!_viewOnly&&!_loadBlocked&&!window._cpaAgg&&!!currentHotel;}
@@ -1586,7 +1596,7 @@ function updPrg(){
     +'<div class="prg-s"><span class="pdot" style="background:#9C4B3E"></span>No: '+nc+'</div>'
     +'<div class="prg-s"><span class="pdot" style="background:#8B93A0"></span>N/A: '+ac+'</div>'
     +'<div class="prg-s"><span class="pdot" style="background:#dee2e6"></span>Pending: '+(total-done)+'</div>'
-    +'<div class="prg-s" id="prg-score" style="margin-left:auto;font-size:12px;font-weight:700;color:#1B2A41">CPA Total Score&nbsp;<span style="font-size:14px;color:'+(yc+nc?'#3C6E58':'#8B93A0')+'">'+(yc+nc?(yc/(yc+nc)*100).toFixed(2)+'%':'—')+'</span></div>';
+    +'<div class="prg-s" id="prg-score" style="margin-left:48px;font-size:12px;font-weight:700;color:#1B2A41">CPA Total Score&nbsp;<span style="font-size:14px;color:'+(yc+nc?'#3C6E58':'#8B93A0')+'">'+(yc+nc?(yc/(yc+nc)*100).toFixed(2)+'%':'—')+'</span></div>';
   // BS Guide separate progress
   if(typeof bsData!=='undefined'){
     var bsTotal=bsData.length;
@@ -1799,6 +1809,32 @@ function loadPrepTypes(){
   prepTypes=raw;
 }
 function loadPrepRemarks(){prepRemarks=currentHotel?_readJSON(hotelKey('cpa_prep_remarks')):{};}
+var prepPicks={};
+function loadPrepPicks(){prepPicks=currentHotel?_readJSON(hotelKey('cpa_prep_picks')):{};}
+/* documents for which the auditor chooses the days / samples ("Select 3 days ...", "select 5 changes ...") */
+function _ppNeeds(pd){return !!pd&&/\bselect\b/i.test((pd.period||'')+' '+(pd.en||''));}
+function _ppHtml(id,pd){
+  if(!_ppNeeds(pd))return '';
+  var q=typeof id==='string'?"'"+id+"'":id;
+  return '<div class="prep-pick"><span class="prep-pick-l">&#128197; '+esc(_ui('ppLbl'))+'</span>'
+    +'<input type="text" value="'+esc(prepPicks[id]||'')+'" placeholder="'+esc(_ui('ppPh'))+'" oninput="savePrepPick('+q+',this.value)" autocomplete="off">'
+    +'<input type="date" title="'+esc(_ui('ppAdd'))+'" onchange="_ppAdd('+q+',this)"></div>';
+}
+function savePrepPick(id,val){
+  if(!_canEdit())return;
+  val=String(val||'').slice(0,300);
+  if(val.trim())prepPicks[id]=val;else delete prepPicks[id];
+  _lsSet(hotelKey('cpa_prep_picks'),JSON.stringify(prepPicks));
+  updPrepInline(id);
+}
+function _ppAdd(id,el){
+  var v=el.value;if(!v||!_canEdit())return;
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var d=m?(+m[3])+' '+M[+m[2]-1]+' '+m[1]:v;
+  var t=el.previousElementSibling,cur=(t.value||'').trim().replace(/[,;]\s*$/,'');
+  t.value=cur?cur+', '+d:d;el.value='';
+  savePrepPick(id,t.value);
+}
 function mkPrepInlineHtml(id){
   var tps=prepTypes[id]||[];
   var rmk=prepRemarks[id]||'';
@@ -1806,7 +1842,7 @@ function mkPrepInlineHtml(id){
   var pd=getPrepData()[id];
   var lk=lang==='ko'?'ko':lang==='ja'?'ja':'en';
   var docName=pd?(pd[lk]||pd.en):'';
-  if(!docName&&tps.length===0&&!rmk)return '';
+  if(!docName&&tps.length===0&&!rmk&&!prepPicks[id])return '';
   var hasDmx=tps.indexOf('dmx')>-1;
   var hasFile=tps.indexOf('file')>-1;
   var hasPaper=tps.indexOf('paper')>-1;
@@ -1832,6 +1868,7 @@ function mkPrepInlineHtml(id){
     +(badges?'<span class="prep-inline-types">'+badges+'</span>':'')
     +(docName?'<span class="prep-inline-name">'+esc(docName)+'</span>':'')
     +metaHtml
+    +(prepPicks[id]?'<span class="prep-inline-rmk">&#128197; '+esc(prepPicks[id])+'</span>':'')
     +(rmk?'<span class="prep-inline-rmk">'+esc(rmk)+'</span>':'')
     +'</div>';
 }
@@ -1987,6 +2024,7 @@ function buildPrepView(){
           +(period?'<span class="prep-period">&#128337; '+esc(period)+'</span>':'')
           +(docmxRef?'<span class="prep-dmxref">&#128196; '+esc(docmxRef)+'</span>':'')
           +'</div>':'')
+        +_ppHtml(item.id,pd)
         +'</div>'
         +'<span class="prep-remark" style="padding-top:1px"><input type="text" value="'+esc(rmk)+'" placeholder="Remark..." oninput="savePrepRemark('+pqid+',this.value)"></span>'
         +'</div>';
@@ -2091,6 +2129,7 @@ function save(){
   ok=_lsSet(hotelKey('cpa_prep'),JSON.stringify(prepChecks))&&ok;
   ok=_lsSet(hotelKey('cpa_prep_types'),JSON.stringify(prepTypes))&&ok;
   ok=_lsSet(hotelKey('cpa_prep_remarks'),JSON.stringify(prepRemarks))&&ok;
+  ok=_lsSet(hotelKey('cpa_prep_picks'),JSON.stringify(prepPicks))&&ok;
   ok=_lsSet(hotelKey('cpa_ts'),JSON.stringify(testSheetData))&&ok;
   if(!ok)return;
   _dirty=false;
@@ -2113,9 +2152,9 @@ function loadStore(){
 function _resetState(){
   clearTimeout(_st);_dirty=false;_loadBlocked=false;
   curId=null;curBsId=null;results={};notes={};samples={};tstamps={};bsResults={};bsChecks={};bsNotes={};
-  prepChecks={};prepTypes={};prepRemarks={};testSheetData={};generalPrepChecks={};priorData={};csaData={};
+  prepChecks={};prepTypes={};prepRemarks={};prepPicks={};testSheetData={};generalPrepChecks={};priorData={};csaData={};
 }
-function _loadAll(){loadStore();loadPrepChecks();loadPrepTypes();loadPrepRemarks();loadTestSheetData();loadPrior();loadCsa();}
+function _loadAll(){loadStore();loadPrepChecks();loadPrepTypes();loadPrepRemarks();loadPrepPicks();loadTestSheetData();loadPrior();loadCsa();}
 
 function setLang(l){
   lang=l;
@@ -2149,8 +2188,8 @@ function resetAll(){
   _flush();_snapshot('before-reset');
   results={};notes={};samples={};tstamps={};
   bsResults={};bsChecks={};bsNotes={};
-  testSheetData={};prepChecks={};prepTypes={};prepRemarks={};generalPrepChecks={};
-  ['cpa_ts','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_gen_prep','cpa_prior','cpa_csa'].forEach(function(b){_lsSet(hotelKey(b),'{}');});
+  testSheetData={};prepChecks={};prepTypes={};prepRemarks={};prepPicks={};generalPrepChecks={};
+  ['cpa_ts','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_prep_picks','cpa_gen_prep','cpa_prior','cpa_csa'].forEach(function(b){_lsSet(hotelKey(b),'{}');});
   save(); loadPrior(); loadCsa(); updPrg(); buildNav();
   curId=null;
   if(viewMode==='dash')buildDash();
@@ -2304,6 +2343,7 @@ function _buildExportObj(selPages){
     d.prep=_filterByIds(JSON.parse(localStorage.getItem(hotelKey('cpa_prep'))||'{}'),allIds);
     d.prepTypes=_filterByIds(JSON.parse(localStorage.getItem(hotelKey('cpa_prep_types'))||'{}'),allIds);
     d.prepRemarks=_filterByIds(JSON.parse(localStorage.getItem(hotelKey('cpa_prep_remarks'))||'{}'),allIds);
+    d.prepPicks=_filterByIds(JSON.parse(localStorage.getItem(hotelKey('cpa_prep_picks'))||'{}'),allIds);
     d.genPrep=JSON.parse(localStorage.getItem(hotelKey('cpa_gen_prep'))||'{}');
   }
   return d;
@@ -2317,7 +2357,7 @@ function handleImport(e){
     try{
       var d=JSON.parse(ev.target.result);
       if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('json');
-      if(d.format==='jkm-csa-file'||d.format==='cpa-origin-move'||!(d.data||d.prep||d.prepTypes||d.prepRemarks||d.genPrep||d.testSheets||d.bsResults||d.bsChecks||d.bsNotes||d.prior||d.csa)){alert(_ui('notCpa'));e.target.value='';return;}
+      if(d.format==='jkm-csa-file'||d.format==='cpa-origin-move'||!(d.data||d.prep||d.prepTypes||d.prepRemarks||d.prepPicks||d.genPrep||d.testSheets||d.bsResults||d.bsChecks||d.bsNotes||d.prior||d.csa)){alert(_ui('notCpa'));e.target.value='';return;}
       var fy=parseInt(d.cpaYear,10)||2026;     /* files before 2027.v1 carry no year: they are 2026 */
       if(fy!==VIEW_YEAR){alert(_ui('yearFile',{f:fy,v:VIEW_YEAR}));e.target.value='';return;}
       if(!BS_ONLY){
@@ -2441,6 +2481,7 @@ function _doImport(d){
   if(d.prep)applyData('cpa_prep',d.prep);
   if(d.prepTypes)applyData('cpa_prep_types',d.prepTypes);
   if(d.prepRemarks)applyData('cpa_prep_remarks',d.prepRemarks);
+  if(d.prepPicks)applyData('cpa_prep_picks',d.prepPicks);
   if(d.genPrep){
     var eg=_readJSON(hotelKey('cpa_gen_prep'));
     _mergeObjs(eg,d.genPrep);if(!_lsSet(hotelKey('cpa_gen_prep'),JSON.stringify(eg)))throw new Error(_saveErr||'save');
@@ -4793,7 +4834,7 @@ function _csCardHtml(){
    2) Hotel discovery: any hotel that has saved data is always shown in the hotel list.
    3) Restore points: snapshots in IndexedDB (before import/reset/restore/recovery + every 5 min of changes).
    4) Auto file backup: the latest JSON (import-compatible) is written to a folder the user picks. */
-var _DATA_BASES=['cpa2026v2','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_ts','cpa_gen_prep','cpa_prior','cpa_csa'];
+var _DATA_BASES=['cpa2026v2','cpa_prep','cpa_prep_types','cpa_prep_remarks','cpa_prep_picks','cpa_ts','cpa_gen_prep','cpa_prior','cpa_csa'];
 function _slug(h){return (h||'').trim().toLowerCase().replace(/\s+/g,'_');}
 function _hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+s.length;}
 function _isObj(v){return !!v&&typeof v==='object'&&!Array.isArray(v);}
@@ -5228,6 +5269,7 @@ window.addEventListener('beforeunload',function(e){
 Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목록을 PDF로 만들어 호텔에 보낼 메일을 만듭니다',
   rqTitle:'✉ 호텔에 자료 요청',rqSub:'준비 서류 목록을 PDF로 만들어 메일에 첨부합니다. 호텔은 서류마다 DocMX / File / Paper 중 하나를 고르고 PDF를 저장해 회신합니다.',
   rqScope:'보낼 항목',rqPend:'아직 준비 안 된 항목만 ({n}개)',rqAll:'전체 ({n}개)',rqDue:'회신 기한 (선택)',rqTo:'받는 사람 이메일 (선택, 여러 명은 ; 로 구분)',
+  rqStepT:'✉ Outlook 메일 만들기',rqStep1:'「Outlook 열기」를 누르면 받는 사람과 제목이 들어간 새 메일이 열리고, 메일 본문(Calibri 11pt)이 복사됩니다.',rqStep1b:'「Outlook 열기」를 누르면 받는 사람·제목·본문이 들어간 새 메일이 열립니다.',rqStep2:'메일 본문 칸을 누르고 Ctrl+V로 붙여넣습니다.',rqStep3:'「⇓ PDF로 저장」으로 받은 PDF를 첨부하고 보냅니다.',rqStepNote:'처음에는 브라우저 위쪽에 Outlook을 열지 묻는 창이 뜹니다. 「열기」를 누르세요.',rqGo:'✉ Outlook 열기',rqReclip:'📋 본문 다시 복사',rqClipOk:'본문이 복사되었습니다. Outlook 메일 본문에서 Ctrl+V를 누르세요.',rqClipErr:'본문을 복사하지 못했습니다. 「본문 다시 복사」를 눌러 주세요.',
   rqEml:'✉ Outlook 메일 만들기',rqPdf:'⇓ PDF로 저장',rqClose:'닫기',
   rqEmlDone:'Outlook 새 메일을 열었습니다. 「⇓ PDF로 저장」으로 받은 PDF를 첨부해 보내세요. 메일 창이 열리지 않으면 브라우저 위쪽에 뜬 「열기」를 누르세요.',
   rqPdfDone:'PDF를 내려받았습니다. 메일에 첨부해 보내세요.',
@@ -5241,6 +5283,7 @@ Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목�
 Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hotel with the document list as a PDF',
   rqTitle:'✉ Request documents from the hotel',rqSub:'The document list is made into a PDF to attach to an email. The hotel picks DocMX / File / Paper for each document and sends the saved PDF back.',
   rqScope:'Items to send',rqPend:'Only items not yet ready ({n})',rqAll:'All items ({n})',rqDue:'Reply by (optional)',rqTo:'To (optional; separate several with ;)',
+  rqStepT:'✉ Create Outlook email',rqStep1:'Click “Open Outlook”. A new email opens with the recipients and subject, and the email text (Calibri 11pt) is copied.',rqStep1b:'Click “Open Outlook”. A new email opens with the recipients, subject and text.',rqStep2:'Click in the body of the email and press Ctrl+V.',rqStep3:'Attach the PDF from “⇓ Save as PDF” and send.',rqStepNote:'The first time, the browser asks at the top whether to open Outlook. Click “Open”.',rqGo:'✉ Open Outlook',rqReclip:'📋 Copy the text again',rqClipOk:'The email text is copied. Press Ctrl+V in the body of the Outlook email.',rqClipErr:'The email text could not be copied. Click “Copy the text again”.',
   rqEml:'✉ Create Outlook email',rqPdf:'⇓ Save as PDF',rqClose:'Close',
   rqEmlDone:'A new Outlook email was opened. Attach the PDF from “⇓ Save as PDF” and send it. If no email window opens, click “Open” in the prompt at the top of the browser.',
   rqPdfDone:'The PDF was downloaded. Attach it to your email.',
@@ -5254,6 +5297,7 @@ Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hote
 Object.assign(_UI.ja,{rqBtn:'✉ 資料依頼メール',rqTip:'準備書類リストを PDF にしてホテルに送るメールを作ります',
   rqTitle:'✉ ホテルへの資料依頼',rqSub:'準備書類リストを PDF にしてメールに添付します。ホテルは書類ごとに DocMX / File / Paper のどれかを選び、PDF を保存して返信します。',
   rqScope:'送る項目',rqPend:'まだ準備できていない項目のみ（{n} 件）',rqAll:'すべて（{n} 件）',rqDue:'返信期限（任意）',rqTo:'宛先メール（任意、複数は ; で区切る）',
+  rqStepT:'✉ Outlook メールを作成',rqStep1:'「Outlook を開く」を押すと、宛先と件名が入った新規メールが開き、本文（Calibri 11pt）がコピーされます。',rqStep1b:'「Outlook を開く」を押すと、宛先・件名・本文が入った新規メールが開きます。',rqStep2:'メール本文欄を押して Ctrl+V で貼り付けます。',rqStep3:'「⇓ PDF で保存」で保存した PDF を添付して送信します。',rqStepNote:'初回は、ブラウザ上部に Outlook を開くかどうかの確認が出ます。「開く」を押してください。',rqGo:'✉ Outlook を開く',rqReclip:'📋 本文をもう一度コピー',rqClipOk:'本文をコピーしました。Outlook のメール本文で Ctrl+V を押してください。',rqClipErr:'本文をコピーできませんでした。「本文をもう一度コピー」を押してください。',
   rqEml:'✉ Outlook メールを作成',rqPdf:'⇓ PDF で保存',rqClose:'閉じる',
   rqEmlDone:'Outlook の新規メールを開きました。「⇓ PDF で保存」で保存した PDF を添付して送ってください。メール画面が開かない場合は、ブラウザ上部に出た「開く」を押してください。',
   rqPdfDone:'PDF をダウンロードしました。メールに添付して送ってください。',
@@ -5313,7 +5357,7 @@ function _rqItems(scope){
     if(scope!=='all'&&prepChecks[it.id])return;
     var t=prepTypes[it.id]||[];
     var pre=t.length===1?({dmx:'DocMX',file:'File',paper:'Paper'})[t[0]]||'':'';
-    out.push({id:String(it.id),no:String(dispId(it.id)),sec:it.section,text:d.en,period:d.period||'',ref:d.docmxRef||'',pre:pre});
+    out.push({id:String(it.id),no:String(dispId(it.id)),sec:it.section,text:d.en,period:d.period||'',ref:d.docmxRef||'',pre:pre,pick:prepPicks[it.id]||''});
   });
   return out;
 }
@@ -5364,7 +5408,7 @@ function _rqBuild(P,rows,o){
         y-=4;
         txt('For each document, please select how it will be provided and complete the Remark column:',M,y,8.5,font,grey);y-=12.5;
         [['File','Name each file starting with its No. in this list (e.g. "4_AP Aging Report") and send it by email or via a shared folder as soon as it is ready.'],
-         ['DocMX','Enter the document name in DocMX in the Remark column.'],
+         ['DocMX','If the document name in DocMX differs from the one shown (or none is shown), enter it in the Remark column.'],
          ['Paper','Enter the date the hard copy can be provided in the Remark column.']].forEach(function(b){
           txt('-',M+4,y,8.5,font,grey);txt(b[0],M+12,y,8.5,bold);
           _rqWrap(b[1],font,8.5,X.end-M-52).forEach(function(l){txt(l,M+52,y,8.5,font,grey);y-=11.5;});
@@ -5382,7 +5426,8 @@ function _rqBuild(P,rows,o){
       var lines=_rqWrap(_rqTx(r.text),font,8.5,docW);
       var sub=[r.period?'Period: '+_rqTx(r.period):'',r.ref?_rqTx(r.ref):''].filter(Boolean).join('   |   ');
       var subL=sub?_rqWrap(sub,font,7.2,docW):[];
-      var h=Math.max(26,8+lines.length*10.5+subL.length*9.5);
+      var pickL=r.pick?_rqWrap('Selected by auditor: '+_rqTx(r.pick),bold,7.6,docW):[];
+      var h=Math.max(26,8+lines.length*10.5+subL.length*9.5+pickL.length*10);
       var secH=r.sec!==sec?16:0;
       if(y-h-secH<M+22){newPage(false);sec=null;secH=16;}
       if(r.sec!==sec){
@@ -5393,6 +5438,7 @@ function _rqBuild(P,rows,o){
       txt(r.no,X.no+4,top-11.5,8.5,bold);
       lines.forEach(function(l,k){txt(l,X.doc+4,top-11.5-k*10.5,8.5);});
       subL.forEach(function(l,k){txt(l,X.doc+4,top-11.5-lines.length*10.5-k*9.5,7.2,font,grey);});
+      pickL.forEach(function(l,k){txt(l,X.doc+4,top-11.5-lines.length*10.5-subL.length*9.5-k*10-1,7.6,bold,rgb(.62,.29,.24));});
       var cy=top-h/2,rg=form.createRadioGroup('type_'+r.id);
       [[X.dmx,X.file],[X.file,X.paper],[X.paper,X.rmk]].forEach(function(c,k){
         rg.addOptionToPage(_RQ_OPT[k],page,{x:(c[0]+c[1])/2-6,y:cy-6,width:12,height:12,borderWidth:1,borderColor:grey,backgroundColor:white});
@@ -5417,24 +5463,84 @@ function _rqBuild(P,rows,o){
   });
 }
 function _rqB64(u8){var s='',CH=0x8000;for(var i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));return btoa(s);}
-/* 2027.v21: the email is opened as a mailto: new message (Edge flags downloaded .eml files as dangerous);
-   the PDF is downloaded alongside and dragged into the message. */
-function _rqMailto(o){
-  var to=String(o.to||'').split(/[;,\s]+/).filter(function(a){return /^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(a);});
+/* 2027.v21: the email is opened as a mailto: new message (Edge flags downloaded .eml files as dangerous). */
+/* 2027.v24: a mailto: body is plain text in Outlook's own default font, so the body is put on the clipboard as
+   Calibri 11pt HTML and pasted (Ctrl+V); the mail opens with recipients and subject only. Without the clipboard API
+   the plain body goes into the mailto: link as before. */
+function _rqBody(o){
   var ad=_rqDate((document.getElementById('hi-date')||{}).value),due=_rqDate(o.due),aud=(document.getElementById('hi-auditor')||{}).value||'';
-  var L=['Dear Finance Team,','',
-    'In preparation for the CPA peer audit'+(ad?' on '+ad:'')+', please find attached the list of documents we will need to review ('+o.n+' items).','',
-    'For each item, please select in the attached PDF how it will be provided and complete the Remark column as follows:',
-    '- File: please name each file starting with its number in the list (e.g. "4_AP Aging Report") and send the files by email or via a shared folder as soon as they are ready.',
-    '- DocMX: please enter the document name in DocMX in the Remark column.',
-    '- Paper: please enter in the Remark column the date the hard copy can be provided.','',
-    'Once completed, please save the PDF and send it back to me'+(due?' by '+due:'')+'.','',
-    'Thank you for your support, and please let me know if you have any questions.','',
-    'Best regards,'];
-  if(aud)L.push(aud);
+  var P=[['Dear Finance Team,'],
+    ['In preparation for the CPA peer audit'+(ad?' on '+ad:'')+', please find attached the list of documents we will need to review ('+o.n+' items).'],
+    ['For each item, please select in the attached PDF how it will be provided and complete the Remark column as follows:'],
+    ['*File','please name each file starting with its number in the list (e.g. "4_AP Aging Report") and send the files by email or via a shared folder as soon as they are ready.'],
+    ['*DocMX','if the document name in DocMX differs from the one shown in the list (or none is shown), please enter it in the Remark column.'],
+    ['*Paper','please enter in the Remark column the date the hard copy can be provided.'],
+    ['Once completed, please save the PDF and send it back to me'+(due?' by '+due:'')+'.'],
+    ['Thank you for your support, and please let me know if you have any questions.'],
+    ['Best regards,'+(aud?'\n'+aud:'')]];
+  var F='font-family:Calibri,sans-serif;font-size:11pt;',txt=[],html='<div style="'+F+'">',inList=false;
+  P.forEach(function(p,i){
+    var bullet=p[0].charAt(0)==='*';
+    if(bullet){
+      txt.push('- '+p[0].slice(1)+': '+p[1]);
+      if(!inList){html+='<ul style="'+F+'margin-top:0;margin-bottom:0">';inList=true;}
+      html+='<li style="'+F+'"><b>'+_esc(p[0].slice(1))+'</b> &ndash; '+_esc(p[1])+'</li>';
+      return;
+    }
+    if(inList){html+='</ul>';inList=false;}
+    if(i){html+='<p style="'+F+'margin:0">&nbsp;</p>';txt.push('');}   /* an empty line between paragraphs, as Outlook does */
+    txt.push(p[0].replace(/\n/g,'\r\n'));
+    html+='<p style="'+F+'margin:0">'+_esc(p[0]).replace(/\n/g,'<br>')+'</p>';
+  });
+  html+='</div>';
+  return {text:txt.join('\r\n'),html:html};
+}
+function _rqMailto(o,withBody){
+  var to=String(o.to||'').split(/[;,\s]+/).filter(function(a){return /^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(a);});
   return 'mailto:'+to.map(encodeURIComponent).join(',').replace(/%40/g,'@')
     +'?subject='+encodeURIComponent('CPA Pre-Audit Document Request - '+(currentHotel||''))
-    +'&body='+encodeURIComponent(L.join('\r\n'));
+    +(withBody?'&body='+encodeURIComponent(_rqBody(o).text):'');
+}
+function _rqCanClip(){return !!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);}
+function _rqClip(o){
+  var b=_rqBody(o);
+  return navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([b.html],{type:'text/html'}),'text/plain':new Blob([b.text],{type:'text/plain'})})]);
+}
+/* step window shown before Outlook opens (Outlook covers the browser afterwards, so the steps are read first) */
+var _rqMailOpt=null;
+function _rqMailStep(o){
+  _rqMailOpt=o;
+  var w=document.getElementById('rq-step');
+  if(!w){w=document.createElement('div');w.id='rq-step';
+    w.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10010;align-items:center;justify-content:center;padding:20px';
+    document.body.appendChild(w);}
+  var clip=_rqCanClip(),li=function(t){return '<li style="margin:4px 0">'+_esc(t)+'</li>';};
+  w.innerHTML='<div style="background:#fff;border-radius:14px;padding:22px 24px;max-width:500px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.3);color:#1B2A41">'
+    +'<div style="font-size:16px;font-weight:800;margin-bottom:10px">'+_esc(_ui('rqStepT'))+'</div>'
+    +'<ol style="font-size:13px;line-height:1.55;padding-left:20px;margin:0 0 10px">'
+    +li(_ui(clip?'rqStep1':'rqStep1b'))+(clip?li(_ui('rqStep2')):'')+li(_ui('rqStep3'))+'</ol>'
+    +'<div style="font-size:12px;color:#6c757d;margin-bottom:12px">'+_esc(_ui('rqStepNote'))+'</div>'
+    +'<div id="rq-step-msg" style="font-size:12.5px;color:#2f6f73;min-height:1em;margin-bottom:10px"></div>'
+    +'<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">'
+    +'<button type="button" style="'+_RQ_BTN+'border:1px solid #dee2e6;background:#f8f9fa;color:#495057" onclick="document.getElementById(\'rq-step\').style.display=\'none\'">'+_esc(_ui('rqClose'))+'</button>'
+    +(clip?'<button type="button" id="rq-reclip" style="'+_RQ_BTN+'border:1px solid #1B2A41;background:#fff;color:#1B2A41;display:none" onclick="_rqReclip()">'+_esc(_ui('rqReclip'))+'</button>':'')
+    +'<button type="button" id="rq-go" style="'+_RQ_BTN+'border:none;background:#1B2A41;color:#fff" onclick="_rqOpenMail()">'+_esc(_ui('rqGo'))+'</button></div></div>';
+  w.style.display='flex';
+}
+function _rqOpenMail(){
+  var o=_rqMailOpt;if(!o)return;
+  var clip=_rqCanClip(),m=document.getElementById('rq-step-msg');
+  if(clip){
+    _rqClip(o).then(function(){m.style.color='#2f6f73';m.textContent=_ui('rqClipOk');})
+      .catch(function(){m.style.color='#9C4B3E';m.textContent=_ui('rqClipErr');});
+  }
+  _rqGo(_rqMailto(o,!clip));   /* right away, within the click */
+  var r=document.getElementById('rq-reclip');if(r)r.style.display='';
+}
+function _rqReclip(){
+  var m=document.getElementById('rq-step-msg');
+  _rqClip(_rqMailOpt).then(function(){m.style.color='#2f6f73';m.textContent=_ui('rqClipOk');})
+    .catch(function(){m.style.color='#9C4B3E';m.textContent=_ui('rqClipErr');});
 }
 /* opens the mail app; the leave-page warning is skipped for this click (it is not leaving the page) */
 function _rqGo(url){
@@ -5477,7 +5583,7 @@ function _rqMake(eml){
   if(!rows.length){msg.style.color='#9C4B3E';msg.textContent=_ui('rqNone');return;}
   msg.style.color='#495057';msg.textContent=_ui('rqLoading');
   /* Create Outlook email only opens the email; the PDF comes from Save as PDF (2027.v22) */
-  if(eml){_rqGo(_rqMailto({to:to,due:due,n:rows.length}));msg.style.color='#2f6f73';msg.textContent=_ui('rqEmlDone');return;}
+  if(eml){msg.textContent='';_rqMailStep({to:to,due:due,n:rows.length});return;}
   btns.forEach(function(b){if(b)b.disabled=true;});
   _rqLib().then(function(P){return _rqBuild(P,rows,{due:due});}).then(function(bytes){
     _rqSave(new Blob([bytes],{type:'application/pdf'}),_rqFile()+'.pdf');
