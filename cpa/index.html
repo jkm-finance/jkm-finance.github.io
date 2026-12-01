@@ -601,7 +601,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v21';
+var APP_VERSION='2027.v22';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -5222,14 +5222,14 @@ window.addEventListener('beforeunload',function(e){
 <script>
 /* 2027.v19 Pre-audit document request.
    ✉ in the Prep tab builds a request PDF (English) in which the hotel picks DocMX / File / Paper for each document
-   and can add a remark, and a new Outlook email (mailto:) with the request text; the PDF is downloaded to attach. The hotel's filled-in PDF can be
+   and can add a remark (Save as PDF), and a new Outlook email (mailto:) with the request text, to which the PDF is attached by hand. The hotel's filled-in PDF can be
    read back: its choices replace the Doc-mx / File / Paper marks and its remarks are added to the Prep remarks.
    pdf-lib is loaded from a CDN only when one of these buttons is used (pinned version + SRI). */
 Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목록을 PDF로 만들어 호텔에 보낼 메일을 만듭니다',
-  rqTitle:'✉ 호텔에 자료 요청',rqSub:'준비 서류 목록을 PDF로 만들어 메일에 첨부합니다. 호텔은 서류마다 DocMX / File / Paper 중 하나를 고르고 PDF를 저장해 회신합니다. File은 목록 번호로 파일 이름을 붙여 준비되는 대로 메일이나 공유 폴더로 보내고, DocMX는 문서 이름을, Paper는 가져다 줄 날짜를 Remark에 적도록 메일과 PDF에 안내됩니다. (PDF와 메일 내용은 영어로 만들어집니다)',
+  rqTitle:'✉ 호텔에 자료 요청',rqSub:'준비 서류 목록을 PDF로 만들어 메일에 첨부합니다. 호텔은 서류마다 DocMX / File / Paper 중 하나를 고르고 PDF를 저장해 회신합니다.',
   rqScope:'보낼 항목',rqPend:'아직 준비 안 된 항목만 ({n}개)',rqAll:'전체 ({n}개)',rqDue:'회신 기한 (선택)',rqTo:'받는 사람 이메일 (선택, 여러 명은 ; 로 구분)',
-  rqEml:'✉ Outlook 메일 만들기',rqPdf:'⇓ PDF만 저장',rqClose:'닫기',
-  rqEmlDone:'Outlook 새 메일을 열고 요청 PDF를 내려받았습니다. 내려받은 PDF를 메일 창에 끌어다 놓아 첨부한 뒤 보내기를 누르세요. 메일 창이 열리지 않으면 브라우저 위쪽에 뜬 「열기」를 누르세요.',
+  rqEml:'✉ Outlook 메일 만들기',rqPdf:'⇓ PDF로 저장',rqClose:'닫기',
+  rqEmlDone:'Outlook 새 메일을 열었습니다. 「⇓ PDF로 저장」으로 받은 PDF를 첨부해 보내세요. 메일 창이 열리지 않으면 브라우저 위쪽에 뜬 「열기」를 누르세요.',
   rqPdfDone:'PDF를 내려받았습니다. 메일에 첨부해 보내세요.',
   rqReplyH:'호텔이 회신한 PDF를 받았다면',rqReply:'📥 회신 PDF 불러오기',
   rqLoading:'PDF를 만드는 중…',rqLibErr:'PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.',rqNone:'보낼 항목이 없습니다.',
@@ -5239,10 +5239,10 @@ Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목�
   rqApplyNote:'적용하면 Prep 탭의 Doc-mx / File / Paper 표시가 호텔이 고른 것으로 바뀌고, 호텔의 Remark는 기존 Remark 뒤에 붙습니다.',
   rqApply:'적용',rqDone:'호텔 회신을 {n}개 항목에 반영했습니다.',rqNothing:'호텔이 고르거나 적은 항목이 없습니다.'});
 Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hotel with the document list as a PDF',
-  rqTitle:'✉ Request documents from the hotel',rqSub:'The document list is made into a PDF and attached to an email. The hotel picks DocMX / File / Paper for each document and sends the saved PDF back. The email and PDF ask the hotel to name files with their number in the list and send them by email or a shared folder as they are ready (File), and to write the document name (DocMX) or the date the paper copy can be provided (Paper) in the Remark column.',
+  rqTitle:'✉ Request documents from the hotel',rqSub:'The document list is made into a PDF to attach to an email. The hotel picks DocMX / File / Paper for each document and sends the saved PDF back.',
   rqScope:'Items to send',rqPend:'Only items not yet ready ({n})',rqAll:'All items ({n})',rqDue:'Reply by (optional)',rqTo:'To (optional; separate several with ;)',
-  rqEml:'✉ Create Outlook email',rqPdf:'⇓ Save PDF only',rqClose:'Close',
-  rqEmlDone:'A new Outlook email was opened and the request PDF was downloaded. Drag the downloaded PDF into the email to attach it, then click Send. If no email window opens, click “Open” in the prompt at the top of the browser.',
+  rqEml:'✉ Create Outlook email',rqPdf:'⇓ Save as PDF',rqClose:'Close',
+  rqEmlDone:'A new Outlook email was opened. Attach the PDF from “⇓ Save as PDF” and send it. If no email window opens, click “Open” in the prompt at the top of the browser.',
   rqPdfDone:'The PDF was downloaded. Attach it to your email.',
   rqReplyH:'Received the hotel’s reply PDF?',rqReply:'📥 Load reply PDF',
   rqLoading:'Making the PDF…',rqLibErr:'The PDF tool could not be loaded. Check the internet connection and try again.',rqNone:'There are no items to send.',
@@ -5252,10 +5252,10 @@ Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hote
   rqApplyNote:'Apply sets the Doc-mx / File / Paper marks in the Prep tab to the hotel’s choices and adds the hotel’s remarks after your remarks.',
   rqApply:'Apply',rqDone:'The hotel’s reply was applied to {n} items.',rqNothing:'The hotel did not choose or write anything.'});
 Object.assign(_UI.ja,{rqBtn:'✉ 資料依頼メール',rqTip:'準備書類リストを PDF にしてホテルに送るメールを作ります',
-  rqTitle:'✉ ホテルへの資料依頼',rqSub:'準備書類リストを PDF にしてメールに添付します。ホテルは書類ごとに DocMX / File / Paper のどれかを選び、PDF を保存して返信します。File はリストの番号をファイル名に付けて準備でき次第メールか共有フォルダで送り、DocMX は文書名を、Paper は持参できる日付を Remark に書くよう、メールと PDF で案内されます。（PDF とメールは英語で作成されます）',
+  rqTitle:'✉ ホテルへの資料依頼',rqSub:'準備書類リストを PDF にしてメールに添付します。ホテルは書類ごとに DocMX / File / Paper のどれかを選び、PDF を保存して返信します。',
   rqScope:'送る項目',rqPend:'まだ準備できていない項目のみ（{n} 件）',rqAll:'すべて（{n} 件）',rqDue:'返信期限（任意）',rqTo:'宛先メール（任意、複数は ; で区切る）',
-  rqEml:'✉ Outlook メールを作成',rqPdf:'⇓ PDF のみ保存',rqClose:'閉じる',
-  rqEmlDone:'Outlook の新規メールを開き、依頼 PDF をダウンロードしました。ダウンロードした PDF をメール画面にドラッグして添付し、送信してください。メール画面が開かない場合は、ブラウザ上部に出た「開く」を押してください。',
+  rqEml:'✉ Outlook メールを作成',rqPdf:'⇓ PDF で保存',rqClose:'閉じる',
+  rqEmlDone:'Outlook の新規メールを開きました。「⇓ PDF で保存」で保存した PDF を添付して送ってください。メール画面が開かない場合は、ブラウザ上部に出た「開く」を押してください。',
   rqPdfDone:'PDF をダウンロードしました。メールに添付して送ってください。',
   rqReplyH:'ホテルから返信 PDF を受け取ったら',rqReply:'📥 返信 PDF を読み込む',
   rqLoading:'PDF を作成中…',rqLibErr:'PDF ツールを読み込めませんでした。インターネット接続を確認して、もう一度押してください。',rqNone:'送る項目がありません。',
@@ -5476,11 +5476,12 @@ function _rqMake(eml){
   var rows=_rqItems(scope);
   if(!rows.length){msg.style.color='#9C4B3E';msg.textContent=_ui('rqNone');return;}
   msg.style.color='#495057';msg.textContent=_ui('rqLoading');
+  /* Create Outlook email only opens the email; the PDF comes from Save as PDF (2027.v22) */
+  if(eml){_rqGo(_rqMailto({to:to,due:due,n:rows.length}));msg.style.color='#2f6f73';msg.textContent=_ui('rqEmlDone');return;}
   btns.forEach(function(b){if(b)b.disabled=true;});
-  if(eml)_rqGo(_rqMailto({to:to,due:due,n:rows.length}));   /* right away, while the click still counts as the user's */
   _rqLib().then(function(P){return _rqBuild(P,rows,{due:due});}).then(function(bytes){
     _rqSave(new Blob([bytes],{type:'application/pdf'}),_rqFile()+'.pdf');
-    msg.textContent=_ui(eml?'rqEmlDone':'rqPdfDone');
+    msg.textContent=_ui('rqPdfDone');
     msg.style.color='#2f6f73';
   }).catch(function(err){
     msg.style.color='#9C4B3E';msg.textContent=(err&&err.message==='lib')?_ui('rqLibErr'):String((err&&err.message)||err);
