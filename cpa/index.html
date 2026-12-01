@@ -271,6 +271,16 @@ body.dash-scroll #db{overflow-y:visible!important;overflow-x:hidden;min-height:0
 .prep-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
 .prep-pick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
 .prep-pick-l{font-size:11px;font-weight:700;color:#1B2A41;white-space:nowrap}
+.pp-period{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-4px 0 14px;font-size:13px;color:#1B2A41}
+.pp-period-l{font-weight:700}
+.pp-period input{padding:4px 8px;border:1px solid #c8a96e;border-radius:6px;font-size:13px;font-family:inherit;background:#fffdf6}
+.pp-chips{display:inline-flex;gap:4px;flex-wrap:wrap}
+.pp-chip{padding:2px 9px;border:1px solid #c8a96e;border-radius:12px;background:#fff;color:#7a5c22;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+.pp-chip.on{background:#c8a96e;color:#fff}
+.pp-hint{font-size:11px;color:var(--mu)}
+.pp-bs{margin-left:auto;margin-right:10px;font-size:11px;font-weight:600;color:#1B2A41}
+.pp-bs select{margin-left:4px;padding:2px 6px;border:1px solid #c8a96e;border-radius:4px;font-size:11px;font-family:inherit}
+@media print{.pp-chip:not(.on){display:none}.pp-period input,.pp-bs select{border:none}}
 .prep-pick input[type=text]{flex:1;min-width:180px;max-width:420px;padding:3px 7px;border:1px solid #c8a96e;border-radius:4px;font-size:11px;font-family:inherit;background:#fffdf6}
 .prep-pick input[type=date]{padding:3px 5px;border:1px solid #c8a96e;border-radius:4px;font-size:12px;font-family:inherit;width:30px;cursor:pointer;background:#fffdf6}
 .prep-pick input[type=date]::-webkit-datetime-edit{display:none}
@@ -607,7 +617,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v24';
+var APP_VERSION='2027.v25';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -685,10 +695,10 @@ var _UI={
 Object.assign(_UI.ko,{"csBtn": "🧾 CSA 결과 올리기", "csBtnOn": "🧾 CSA 결과 ✓", "csTip": "AuditBoard에서 내려받은 이 호텔의 CSA 결과(Excel 또는 zip)를 올리면, 연결된 CPA 문항마다 CSA 결과와 코멘트가 참고로 표시됩니다.", "csTitle": "🧾 올해 CSA 결과 (호텔 자가평가)", "csItem": "올해 CSA 결과 · 참고", "csItemNone": "올해 CSA 결과 없음", "csNotes": "CSA Testing Notes", "csMatched": "CPA 문항 연결", "csRows": "CSA 행", "csFuzzy": "문구가 조금 달라 비슷한 문항으로 연결", "csMissed": "CPA 대상인데 연결 못 한 행", "csNoMatch": "이 파일에서 CPA와 연결되는 CSA 문항(Work Step + Response)을 찾지 못했습니다. AuditBoard에서 내려받은 그 호텔의 CSA 결과 Excel(Work Step · Response · Testing Notes 열) 또는 zip을 골라 주세요.", "csEmpty": "연결된 문항에 결과(Response)가 없습니다. CSA가 끝난 AuditBoard 파일인지 확인해 주세요.", "csReplace": "이미 불러온 CSA 결과가 있습니다. 이 파일로 바꿉니다.", "csDone": "CSA 결과 {n}문항을 연결했습니다.", "csClearQ": "이 호텔의 CSA 결과를 지울까요? (지우기 직전 상태는 복원 지점에 저장됩니다)", "csLoaded": "{f} · {d} 불러옴 · {n}문항", "csNoList": "CSA에서 No로 답한 항목", "csNoNone": "CSA에서 No로 답한 항목이 없습니다.", "csReading": "CSA 파일 읽는 중… {n}/{t}", "csPrep": "CPA 문항 {n}개에 CSA 결과가 연결되어 있습니다 (각 문항 Result 아래에 참고로 표시)."});
 Object.assign(_UI.en,{"csBtn": "🧾 Upload CSA results", "csBtnOn": "🧾 CSA results ✓", "csTip": "Upload this hotel's CSA results downloaded from AuditBoard (Excel or zip): each linked CPA item then shows the CSA result and comment for reference.", "csTitle": "🧾 This year’s CSA results (hotel self-assessment)", "csItem": "This year’s CSA result · for reference", "csItemNone": "No CSA result this year", "csNotes": "CSA Testing Notes", "csMatched": "Linked CPA items", "csRows": "CSA rows", "csFuzzy": "Linked by similar wording (text changed slightly)", "csMissed": "CPA rows that could not be linked", "csNoMatch": "No CSA work steps (Work Step + Response) linked to CPA were found in this file. Choose the hotel's CSA result Excel from AuditBoard (Work Step · Response · Testing Notes columns) or its zip.", "csEmpty": "The linked items have no result (Response). Check that the AuditBoard file is from a finished CSA.", "csReplace": "CSA results are already loaded. They are replaced by this file.", "csDone": "CSA results linked to {n} items.", "csClearQ": "Clear the CSA results of this hotel? (The state just before is kept as a restore point.)", "csLoaded": "{f} · loaded {d} · {n} items", "csNoList": "Items answered No in the CSA", "csNoNone": "No item was answered No in the CSA.", "csReading": "Reading the CSA file… {n}/{t}", "csPrep": "{n} CPA items have a linked CSA result (shown under each item's Result, for reference)."});
 Object.assign(_UI.ja,{"csBtn": "🧾 CSA 結果をアップロード", "csBtnOn": "🧾 CSA 結果 ✓", "csTip": "AuditBoard からダウンロードしたこのホテルの CSA 結果（Excel または zip）をアップロードすると、対応する CPA 項目ごとに CSA の結果とコメントが参考として表示されます。", "csTitle": "🧾 今年の CSA 結果（ホテル自己評価）", "csItem": "今年の CSA 結果・参考", "csItemNone": "今年の CSA 結果なし", "csNotes": "CSA Testing Notes", "csMatched": "CPA 項目との対応", "csRows": "CSA の行", "csFuzzy": "文言が少し異なるため類似項目で対応", "csMissed": "CPA 対象だが対応できなかった行", "csNoMatch": "このファイルに CPA と対応する CSA 項目（Work Step + Response）が見つかりません。AuditBoard からダウンロードしたそのホテルの CSA 結果 Excel（Work Step・Response・Testing Notes 列）または zip を選んでください。", "csEmpty": "対応した項目に結果（Response）がありません。CSA が完了した AuditBoard ファイルか確認してください。", "csReplace": "CSA 結果はすでに読み込まれています。このファイルで置き換えます。", "csDone": "CSA 結果を {n} 項目に対応付けました。", "csClearQ": "このホテルの CSA 結果を消去しますか？（消去直前の状態は復元ポイントに保存されます）", "csLoaded": "{f}・{d} 読込・{n} 項目", "csNoList": "CSA で No と回答した項目", "csNoNone": "CSA で No と回答した項目はありません。", "csReading": "CSA ファイルを読み込み中… {n}/{t}", "csPrep": "CPA {n} 項目に CSA の結果が対応付けられています（各項目の Result の下に参考表示）。"});
-/* 2027.v24: dates / samples the auditor picks for a prep document (e.g. "High Balance Report — 3 days") */
-Object.assign(_UI.ko,{ppLbl:'Auditor 선택',ppPh:'날짜를 고르거나 입력 (예: 3 Feb, 15 Mar, 22 Apr)',ppAdd:'날짜 고르기 (고를 때마다 뒤에 추가)'});
-Object.assign(_UI.en,{ppLbl:'Auditor’s pick',ppPh:'Pick dates or type (e.g. 3 Feb, 15 Mar, 22 Apr)',ppAdd:'Pick a date (each pick is added)'});
-Object.assign(_UI.ja,{ppLbl:'Auditor 指定',ppPh:'日付を選ぶか入力（例: 3 Feb, 15 Mar, 22 Apr）',ppAdd:'日付を選ぶ（選ぶたびに追加）'});
+/* 2027.v25: what the auditor gives with a prep document (dates / months / picks from a list) and the audit period */
+Object.assign(_UI.ko,{ppLbl:'Auditor 선택',ppPhD:'날짜를 고르거나 입력',ppPhM:'월을 고르거나 입력',ppPhL:'목록을 받은 뒤 고른 건',ppAdd:'날짜 고르기',ppPer:'감사 기간',ppNoPer:'위에서 감사 기간을 정하면 월을 고를 수 있습니다',ppBS:'기준월 (모두 적용)'});
+Object.assign(_UI.en,{ppLbl:'Auditor’s pick',ppPhD:'Pick dates or type',ppPhM:'Pick months or type',ppPhL:'The ones you choose from the list',ppAdd:'Pick a date',ppPer:'Audit period',ppNoPer:'Set the audit period above to pick months',ppBS:'Month (applies to all)'});
+Object.assign(_UI.ja,{ppLbl:'Auditor 指定',ppPhD:'日付を選ぶか入力',ppPhM:'月を選ぶか入力',ppPhL:'一覧を受け取った後に選んだもの',ppAdd:'日付を選ぶ',ppPer:'監査期間',ppNoPer:'上で監査期間を設定すると月を選べます',ppBS:'基準月（全てに適用）'});
 function _ui(k,v){var L=(typeof lang!=='undefined'&&_UI[lang])?lang:'en';var t=_UI[L][k];if(t==null)t=_UI.en[k];if(t==null)return k;if(v)Object.keys(v).forEach(function(n){t=t.split('{'+n+'}').join(v[n]);});return t;}
 var _saveErr='',_loadBlocked=false,_viewOnly=false,_dirty=false;
 function _canEdit(){return !READ_ONLY&&!_viewOnly&&!_loadBlocked&&!window._cpaAgg&&!!currentHotel;}
@@ -1363,32 +1373,32 @@ var prepData={
   8:{en:'Master Vendor Change Report — 2 most recent months',ko:'Master Vendor Change Report — 최근 2개월분',ja:'Master Vendor Change Report — 直近2ヶ月分',period:'Last 2 completed months',docmxRef:'DocMX: Master Vendors Report'},
   9:{en:'Payment Run Report — 1 run from each of 2 different months',ko:'Payment Run Report — 서로 다른 2개월 각 1회분',ja:'Payment Run Report — 異なる2ヶ月 各1回分',period:'Last 2 completed months',docmxRef:'DocMX: Payment Document'},
   10:{en:'Open PO Report + "Goods Received Without Invoice" Report — 2 most recent months (PO report: no date filter)',ko:'Open PO Report + Goods Received Without Invoice Report — 최근 2개월분 (PO 보고서: 날짜 필터 없이)',ja:'Open PO Report + Goods Received Without Invoice Report — 直近2ヶ月分（PO報告書：日付フィルターなし）',period:'Last 2 completed months',docmxRef:'DocMX: Open PO'},
-  11:{en:'3 purchases above USD 5,000 (PO / Contracts)',ko:'USD 5,000 초과 구매 3건 (PO / 계약서)',ja:'USD 5,000超の購買3件（PO / 契約書）',period:'Current year (non-sole source > USD 5,000)',docmxRef:''},
+  11:{en:'List of purchases above USD 5,000 (PO / Contracts) this year — auditor will select 3',ko:'올해 USD 5,000 초과 구매 목록 (PO / 계약서) — Auditor가 3건 선정',ja:'今年のUSD 5,000超の購買一覧（PO / 契約書）— Auditorが3件を選定',period:'Current year (non-sole source > USD 5,000)',docmxRef:''},
   12:{en:'Vendor invoices for reconciliation against Payment Run Reports (from #9)',ko:'공급업체 Invoice — Payment Run Report 대조용 (#9 보고서 활용)',ja:'Payment Run Report照合用の仕入先Invoice（#9のレポートを活用）',period:'Last 2 completed months',docmxRef:'DocMX: Payment Document'},
   13:{en:'Month-end AP Accrual Listing — 2 most recent months',ko:'월말 AP Accrual Listing — 최근 2개월분',ja:'月末AP Accrual Listing — 直近2ヶ月分',period:'Last 2 completed months',docmxRef:''},
-  14:{en:'3 Sales Contracts (group/guest deposits)',ko:'Sales Contract 3건 (단체/고객 Deposit 관련)',ja:'Sales Contract 3件（団体/ゲストDeposit関連）',period:'Latest available',docmxRef:''},
+  14:{en:'List of Sales Contracts with group/guest deposits — auditor will select 3',ko:'단체/고객 Deposit 관련 Sales Contract 목록 — Auditor가 3건 선정',ja:'団体/ゲストDeposit関連のSales Contract一覧 — Auditorが3件を選定',period:'Latest available',docmxRef:''},
   15:{en:'High Balance Report — 3 days',ko:'High Balance Report — 3일분',ja:'High Balance Report — 3日分',period:'Select 3 days from last 2 completed months',docmxRef:'DocMX: High Balance - All Payment Methods (OTC)'},
   16:{en:'Credit Card Reconciliation — 3 days',ko:'신용카드 Reconciliation — 3일분',ja:'クレジットカードReconciliation — 3日分',period:'Select 3 days',docmxRef:''},
   17:{en:'AR Accounts Listing (e.g. ARACCNTS in OnQ) + AR Aging Report from PMS — most recent month; select 3 active AR accounts',ko:'AR 계정 리스트(예: OnQ ARACCNTS) + PMS AR Aging Report — 최근 1개월; 활성 AR 계정 3건 선정',ja:'AR Accounts Listing（例：OnQ ARACCNTS）+ PMS AR Aging Report — 直近1ヶ月；アクティブARアカウント3件選定',period:'Latest (AR Listing); Last 2 completed months (AR Aging)',docmxRef:'ONQ: AR Account List / Opera: AR Aging Summary'},
   18:{en:'Credit Meeting Minutes — 2 most recent months',ko:'Credit Meeting 회의록 — 최근 2개월분',ja:'Credit Meeting議事録 — 直近2ヶ月分',period:'Last 2 completed months',docmxRef:'DocMX: Credit Meeting Pack'},
   19:{en:'List of TMs authorized to process refunds via credit card terminal',ko:'신용카드 단말기 Refund 처리 권한자 Team Member 명단',ja:'クレジットカード端末でのRefund処理権限者Team Member名簿',period:'Current',docmxRef:''},
-  20:{en:'3 Sales Contracts incl. political events & social/promotional events if possible',ko:'Sales Contract 3건 (가능 시 정치 행사·사교/판촉 행사 포함)',ja:'Sales Contract 3件（可能な場合、政治関連イベント・社交/販促イベント含む）',period:'Latest available',docmxRef:''},
+  20:{en:'List of Sales Contracts incl. political events & social/promotional events — auditor will select 3',ko:'Sales Contract 목록 (정치 행사·사교/판촉 행사 포함) — Auditor가 3건 선정',ja:'Sales Contract一覧（政治関連イベント・社交/販促イベント含む）— Auditorが3件を選定',period:'Latest available',docmxRef:''},
   21:{en:'Monthly audited Credit Card Refund documents — 2 most recent months',ko:'월간 감사된 신용카드 Refund 서류 — 최근 2개월분',ja:'月次監査済みクレジットカードRefund書類 — 直近2ヶ月分',period:'Last 2 completed months',docmxRef:''},
   22:{en:'AR Account Listing + 3 debtor accounts newly created this year (recurring & one-time) + authorized Credit Application Forms',ko:'AR 계정 리스트 + 올해 신규 개설 채무자 계정 3건(정기·일회성 포함) + 승인된 Credit Application Form',ja:'ARアカウントリスト + 今年度新規開設の債務者アカウント3件（定期・スポット顧客含む）+ 承認済みCredit Application Form',period:'Latest available (AR Listing)',docmxRef:'ONQ: AR Account List'},
   23:{en:'Annual Credit Review documentation (approved credit limits, business volume, payment history)',ko:'Annual Credit Review 서류 (승인 여신 한도·거래 규모·지급 이력 포함)',ja:'Annual Credit Review書類（承認済み与信枠・取引量・支払履歴を含む）',period:'Latest available',docmxRef:'DocMX: Credit Meeting Pack / Annual Credit Renewal'},
   24:{en:'3 Credit Card Authorization Forms / POS Receipts (check full CC details are not exposed)',ko:'신용카드 승인 서식(CC Auth Form) / POS 영수증 3건 (전체 카드 정보 노출 여부 확인용)',ja:'クレジットカード承認書式（CC Auth Form）/ POSレシート3件（全カード情報露出確認用）',period:'Select 3 samples',docmxRef:''},
   25:{en:'Bad Debt Provision calculation — 2 most recent months (include even if provision amount is zero)',ko:'대손충당금 계산 내역 — 최근 2개월분 (금액이 0인 경우도 포함)',ja:'貸倒引当金計算明細 — 直近2ヶ月分（引当金額がゼロの場合も含む）',period:'Last 2 completed months',docmxRef:'DocMX: Bad Debts Provision'},
-  26:{en:'BS Account Reconciliations — Clearing Accounts & Zero-balance accounts with activity',ko:'BS 계정 조정 명세서 — Clearing Account 및 거래 내역 있는 Zero Balance 계정',ja:'BS Account Reconciliation — Clearing AccountおよびZero Balance（取引あり）勘定',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  27:{en:'All latest BS Account Reconciliations — full set',ko:'최신 BS 계정 조정 명세서 — 전체',ja:'BS Account Reconciliation — 全勘定の最新セット',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  28:{en:'BS Account Reconciliations — accounts not covered in other BS questions',ko:'BS 계정 조정 명세서 — 다른 항목에서 별도 검토되지 않는 기타 계정',ja:'BS Account Reconciliation — 他のBS質問項目で個別検討されないその他勘定',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  29:{en:'BS Account Reconciliations — all Accrual accounts + supporting docs',ko:'BS 계정 조정 명세서 — 전체 Accrual 계정 + 관련 증빙 자료',ja:'BS Account Reconciliation — 全Accrual勘定 + 関連証憑書類',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  30:{en:'BS Account Reconciliations — Owner-related accounts',ko:'BS 계정 조정 명세서 — Owner 관련 계정',ja:'BS Account Reconciliation — Owner関連勘定',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  31:{en:'BS Account Reconciliations — Deferred Income accounts (memberships, annual fees, attrition/cancellation)',ko:'BS 계정 조정 명세서 — Deferred Income 계정 (회원권·연회비·위약금 등)',ja:'BS Account Reconciliation — Deferred Income勘定（会員権・年会費・違約金等）',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  32:{en:'BS Account Reconciliations + detailed Gift Card / Gift Certificate tracking schedule',ko:'BS 계정 조정 명세서 + Gift Card/Certificate 세부 추적 명세서',ja:'BS Account Reconciliation + Gift Card/Gift Certificate詳細追跡明細書',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  33:{en:'BS Account Reconciliations — Owner Distribution & Contribution accounts + Management Contract',ko:'BS 계정 조정 명세서 — Owner Distribution/Contribution 계정 + 위탁경영 계약서',ja:'BS Account Reconciliation — Owner Distribution/Contribution勘定 + 運営委託契約書',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  34:{en:'BS Account Reconciliations — Prepaid / Depreciation / Amortization schedules',ko:'BS 계정 조정 명세서 — Prepaid / 감가상각 / 무형자산상각 명세서',ja:'BS Account Reconciliation — Prepaid / 減価償却 / 償却スケジュール',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  35:{en:'BS Account Reconciliations — Other Receivable accounts',ko:'BS 계정 조정 명세서 — 기타 미수금(Other Receivable) 계정',ja:'BS Account Reconciliation — その他未収金（Other Receivable）勘定',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  36:{en:'BS Account Reconciliations — Other Liability accounts',ko:'BS 계정 조정 명세서 — 기타 부채(Other Liability) 계정',ja:'BS Account Reconciliation — その他負債（Other Liability）勘定',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
+  26:{en:'BS Account Reconciliations — Clearing Accounts & Zero-balance accounts with activity',ko:'BS 계정 조정 명세서 — Clearing Account 및 거래 내역 있는 Zero Balance 계정',ja:'BS Account Reconciliation — Clearing AccountおよびZero Balance（取引あり）勘定',period:'Last completed month',docmxRef:''},
+  27:{en:'All latest BS Account Reconciliations — full set',ko:'최신 BS 계정 조정 명세서 — 전체',ja:'BS Account Reconciliation — 全勘定の最新セット',period:'Last completed month',docmxRef:''},
+  28:{en:'BS Account Reconciliations — accounts not covered in other BS questions',ko:'BS 계정 조정 명세서 — 다른 항목에서 별도 검토되지 않는 기타 계정',ja:'BS Account Reconciliation — 他のBS質問項目で個別検討されないその他勘定',period:'Last completed month',docmxRef:''},
+  29:{en:'BS Account Reconciliations — all Accrual accounts + supporting docs',ko:'BS 계정 조정 명세서 — 전체 Accrual 계정 + 관련 증빙 자료',ja:'BS Account Reconciliation — 全Accrual勘定 + 関連証憑書類',period:'Last completed month',docmxRef:''},
+  30:{en:'BS Account Reconciliations — Owner-related accounts',ko:'BS 계정 조정 명세서 — Owner 관련 계정',ja:'BS Account Reconciliation — Owner関連勘定',period:'Last completed month',docmxRef:''},
+  31:{en:'BS Account Reconciliations — Deferred Income accounts (memberships, annual fees, attrition/cancellation)',ko:'BS 계정 조정 명세서 — Deferred Income 계정 (회원권·연회비·위약금 등)',ja:'BS Account Reconciliation — Deferred Income勘定（会員権・年会費・違約金等）',period:'Last completed month',docmxRef:''},
+  32:{en:'BS Account Reconciliations + detailed Gift Card / Gift Certificate tracking schedule',ko:'BS 계정 조정 명세서 + Gift Card/Certificate 세부 추적 명세서',ja:'BS Account Reconciliation + Gift Card/Gift Certificate詳細追跡明細書',period:'Last completed month',docmxRef:''},
+  33:{en:'BS Account Reconciliations — Owner Distribution & Contribution accounts + Management Contract',ko:'BS 계정 조정 명세서 — Owner Distribution/Contribution 계정 + 위탁경영 계약서',ja:'BS Account Reconciliation — Owner Distribution/Contribution勘定 + 運営委託契約書',period:'Last completed month',docmxRef:''},
+  34:{en:'BS Account Reconciliations — Prepaid / Depreciation / Amortization schedules',ko:'BS 계정 조정 명세서 — Prepaid / 감가상각 / 무형자산상각 명세서',ja:'BS Account Reconciliation — Prepaid / 減価償却 / 償却スケジュール',period:'Last completed month',docmxRef:''},
+  35:{en:'BS Account Reconciliations — Other Receivable accounts',ko:'BS 계정 조정 명세서 — 기타 미수금(Other Receivable) 계정',ja:'BS Account Reconciliation — その他未収金（Other Receivable）勘定',period:'Last completed month',docmxRef:''},
+  36:{en:'BS Account Reconciliations — Other Liability accounts',ko:'BS 계정 조정 명세서 — 기타 부채(Other Liability) 계정',ja:'BS Account Reconciliation — その他負債（Other Liability）勘定',period:'Last completed month',docmxRef:''},
   37:{en:'EFT documentation — 1 sample per vendor payment run, from 2 different months',ko:'EFT 서류 — 서로 다른 2개월 각 1건 (공급업체 지급 실행 건)',ja:'EFT書類 — 異なる2ヶ月 各1件（仕入先支払実行分）',period:'Last 2 completed months',docmxRef:'DocMX: Payment Document'},
   38:{en:'House Fund Audit Sheets — 3 consecutive months',ko:'House Fund Audit Sheet — 연속 3개월분',ja:'House Fund Audit Sheet — 連続3ヶ月分',period:'Last 3 consecutive months',docmxRef:''},
   39:{en:'Cash collection agreement with bank or professional security firm',ko:'은행 또는 전문 보안업체와의 현금 수거(호송) 계약서',ja:'銀行または警備会社との現金回収（護送）契約書',period:'Current',docmxRef:''},
@@ -1411,7 +1421,7 @@ var prepData={
   56:{en:'Latest Quarterly UAR — confirm reviewers are not system admins (OA & PROPPLAN: reviewed by AFC or GM)',ko:'최신 분기별 UAR — UAR 검토자와 시스템 관리자 분리 확인 (OA·PROPPLAN: AFC 또는 GM 검토)',ja:'最新四半期UAR — UAR審査者とシステム管理者の分離確認（OA・PROPPLAN: AFCまたはGMが審査）',period:'Last completed quarter',docmxRef:''},
   57:{en:'Latest Quarterly UAR — completed within 15 days of quarter-end for all applicable systems',ko:'최신 분기별 UAR — 분기 종료 후 15일 이내 완료 확인 (전체 해당 시스템)',ja:'最新四半期UAR — 四半期終了後15日以内の完了確認（全該当システム）',period:'Last completed quarter',docmxRef:''},
   58:{en:'MA/BAMA FF&E terms + FF&E dedicated bank account docs + BS account reconciliation',ko:'MA/BAMA FF&E 조항 + FF&E 전용 은행 계좌 관련 서류 + BS 계정 조정 명세서',ja:'MA/BAMA FF&E条項 + FF&E専用銀行口座関連書類 + BS Account Reconciliation',period:'Latest available',docmxRef:''},
-  59:{en:'BS Account balances — Owner-related accounts (Owner Distribution, Receivable from Owner, etc.)',ko:'소유주 관련 BS 계정 잔액 (Owner Distribution·Receivable from Owner 등)',ja:'Owner関連BS勘定残高（Owner Distribution・Receivable from Owner等）',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
+  59:{en:'BS Account balances — Owner-related accounts (Owner Distribution, Receivable from Owner, etc.)',ko:'소유주 관련 BS 계정 잔액 (Owner Distribution·Receivable from Owner 등)',ja:'Owner関連BS勘定残高（Owner Distribution・Receivable from Owner等）',period:'Last completed month',docmxRef:''},
   60:{en:'Current authorized bank signatory list issued by bank — all operational accounts',ko:'은행 발행 승인 서명 권한자 명단 — 전체 운영 계좌',ja:'銀行発行の承認済み銀行署名権限者名簿 — 全運営口座',period:'Current version',docmxRef:''},
   61:{en:'Latest MA/BAMA FF&E terms + FF&E provision calculation — 2 months + GL entries & BS accounts',ko:'최신 MA/BAMA FF&E 조항 + FF&E 충당금 계산 근거 — 2개월분 + GL 전표 및 BS 계정',ja:'最新MA/BAMA FF&E条項 + FF&E引当金計算根拠 — 2ヶ月分 + GL仕訳・BS勘定',period:'Last 2 completed months',docmxRef:''},
   62:{en:'List of required operating licenses & permits held by the hotel',ko:'호텔 운영 필수 허가·면허 목록',ja:'ホテル運営に必要な許認可リスト',period:'Current',docmxRef:''},
@@ -1420,19 +1430,19 @@ var prepData={
   65:{en:'Payroll Change Report — 1 pay period from each of 2 months',ko:'Payroll Change Report — 2개월, 각 1개 급여 지급 기간',ja:'Payroll Change Report — 2ヶ月 各1給与支払期間',period:'Last 2 completed months',docmxRef:'DocMX: Payroll Change Report'},
   66:{en:'Payroll Change Report — select 5 changes per report (use reports from #65)',ko:'Payroll Change Report — 보고서당 변경 사항 5건 선정 (#65 보고서 활용)',ja:'Payroll Change Report — レポートごとに変更事項5件選定（#65のレポートを활用）',period:'Last 2 completed months',docmxRef:'DocMX: Payroll Change Report'},
   67:{en:'Payroll Register (or equivalent) — each pay period from 2 months',ko:'Payroll Register (또는 이에 준하는 보고서) — 2개월, 각 급여 지급 기간',ja:'Payroll Register（または同等レポート） — 2ヶ月 各給与支払期間',period:'Last 2 completed months',docmxRef:'DocMX: Monthly Payroll Report'},
-  68:{en:'3 contracts — verify Hilton standard template used or Legal approval obtained',ko:'계약서 3건 — 힐튼 표준 템플릿 사용 또는 법무 승인 여부 확인',ja:'契約書3件 — ヒルトン標準テンプレート使用または法務承認の確認',period:'Current (active contracts)',docmxRef:''},
+  68:{en:'List of active contracts — auditor will select 3 to check the Hilton standard template or Legal approval',ko:'유효 계약서 목록 — Auditor가 3건을 골라 힐튼 표준 템플릿 사용 또는 법무 승인 여부 확인',ja:'有効な契約書一覧 — Auditorが3件を選び、ヒルトン標準テンプレート使用または法務承認を確認',period:'Current (active contracts)',docmxRef:''},
   69:{en:'3 sole-source supplier purchases + supporting docs & approvals (if none, confirm management awareness)',ko:'단독 소스 공급업체 구매 3건 + 관련 서류 및 승인 자료 (해당 없으면 경영진 인지 여부 확인)',ja:'単独調達先（Sole Source）購買3件 + 関連書類・承認資料（該当なし場合は経営陣の認識確認）',period:'Current year',docmxRef:''},
-  70:{en:'3 high-value, high-risk active contracts',ko:'금액이 크고 리스크가 높은 활성화된 계약 3건',ja:'高額かつ高リスクなアクティブ契約3件',period:'Current (active contracts)',docmxRef:''},
+  70:{en:'List of active contracts (with amounts) — auditor will select 3 high-value, high-risk',ko:'유효 계약 목록 (금액 포함) — Auditor가 고액·고위험 3건 선정',ja:'有効な契約一覧（金額付き）— Auditorが高額・高リスクの3件を選定',period:'Current (active contracts)',docmxRef:''},
   71:{en:'3 high-risk category vendors + Certificates of Insurance (or approved waiver)',ko:'고위험 범주 벤더 3개 + 보험 증명서(Certificate of Insurance) 또는 승인된 면제 서류',ja:'高リスク区分のベンダー3社 + 保険証明書（Certificate of Insurance）または承認済み免除書類',period:'Current',docmxRef:''},
   72:{en:'System-generated Allowances & Adjustments report — 3 days',ko:'시스템 생성 Allowance & Adjustment 보고서 — 3일분',ja:'システム生成AllowanceおよびAdjustmentレポート — 3日分',period:'Select 3 days from last 2 completed months',docmxRef:'DocMX: Allowance Management Report'},
   73:{en:'3 days of Voids/Discounts report + list of TMs authorized for voids/discounts in POS',ko:'취소(Voids)/할인(Discounts) 보고서 3일분 + POS 취소·할인 권한자 Team Member 명단',ja:'Void/Discount報告書3日分 + POSでのVoid・Discount権限者Team Member名簿',period:'Select 3 days',docmxRef:'DocMX: Void Report'},
-  74:{en:'PMS Guest Ledger + City Ledger reports — 2 most recent month-ends',ko:'PMS 객실 원장(Guest Ledger) + 미수 원장(City Ledger) 보고서 — 최근 2개월 월말',ja:'PMS Guest Ledger + City Ledgerレポート — 直近2ヶ月末時点',period:'Last 2 month-ends',docmxRef:'DocMX: Balance Sheet'},
+  74:{en:'PMS Guest Ledger + City Ledger reports — 2 most recent month-ends',ko:'PMS 객실 원장(Guest Ledger) + 미수 원장(City Ledger) 보고서 — 최근 2개월 월말',ja:'PMS Guest Ledger + City Ledgerレポート — 直近2ヶ月末時点',period:'Last 2 month-ends',docmxRef:''},
   75:{en:'Rate Report + Rate Override Report — 3 days (printed after Night Audit completion)',ko:'Rate Report + Rate Override Report — 3일분 (Night Audit 완료 후 출력)',ja:'Rate Report + Rate Override Report — 3日分（Night Audit完了後に出力）',period:'Select 3 days (after Night Audit)',docmxRef:'DocMX: Rate Report / Rate Override Reports'},
   76:{en:'3 OA Adjustments from different Business Days',ko:'서로 다른 영업일(Business Day)의 OA Adjustment 3건',ja:'異なる営業日（Business Day）のOA Adjustment 3件',period:'Select 3 different business days',docmxRef:'DocMX: Allowance Management Report'},
   77:{en:'PMS/POS Allowances & Adjustments report — 3 days + supporting docs (guest letters, emails, chargebacks, etc.)',ko:'PMS/POS Allowance & Adjustment 보고서 — 3일분 + 증빙 서류 (고객 서신·이메일·차지백 등)',ja:'PMS/POS AllowanceおよびAdjustmentレポート — 3日分 + 証憑書類（ゲスト書簡・メール・チャージバック等）',period:'Select 3 days from last 2 completed months',docmxRef:'DocMX: Allowance Management Report'},
   78:{en:'C&E function tracker (system report if possible) + 3 high-value functions with BEO',ko:'C&E 행사 트래커 (가능 시 시스템 보고서) + 고액 행사 3건의 BEO',ja:'C&Eファンクショントラッカー（可能であればシステムレポート）+ 高額行事3件のBEO',period:'Select 3 high-value functions from recent months',docmxRef:'DocMX: Daily Revenue Report / BEO'},
   79:{en:'Duty meal summary + Entertainment/promotional F&B charges — 3 days',ko:'Duty Meal 요약본 + 접대/판촉용 F&B 비용 내역 — 3일분',ja:'Duty Meal要約 + 接待/販促用F&B費用 — 3日分',period:'Select 3 days from last 2 completed months',docmxRef:''},
-  80:{en:'3 group contracts with free rooms/promo packages or barter agreements + revenue report for corresponding dates',ko:'무료 객실/판촉 패키지 포함 단체 계약 또는 바터 계약 3건 + 해당 날짜 Revenue 보고서',ja:'無料客室/販促パッケージ付き団体契約またはバーター契約3件 + 該当日付のRevenueレポート',period:'Latest available',docmxRef:''}
+  80:{en:'List of group contracts with free rooms/promo packages or barter agreements — auditor will select 3 (then the revenue report for those dates)',ko:'무료 객실/판촉 패키지 포함 단체 계약 또는 바터 계약 목록 — Auditor가 3건 선정 (이후 해당 날짜 Revenue 보고서)',ja:'無料客室/販促パッケージ付き団体契約またはバーター契約一覧 — Auditorが3件を選定（その後、該当日付のRevenueレポート）',period:'Latest available',docmxRef:''}
 };
 const GENERAL_PREP=[
   {id:'g1',en:'Controls Self Assessment (CSA) file',ko:'내부 통제 자가 평가(CSA) 파일',period:'Latest version',docmxRef:''}
@@ -1811,14 +1821,87 @@ function loadPrepTypes(){
 function loadPrepRemarks(){prepRemarks=currentHotel?_readJSON(hotelKey('cpa_prep_remarks')):{};}
 var prepPicks={};
 function loadPrepPicks(){prepPicks=currentHotel?_readJSON(hotelKey('cpa_prep_picks')):{};}
-/* documents for which the auditor chooses the days / samples ("Select 3 days ...", "select 5 changes ...") */
-function _ppNeeds(pd){return !!pd&&/\bselect\b/i.test((pd.period||'')+' '+(pd.en||''));}
+/* 2027.v25: what the auditor gives with a prep document
+   days   – dates, picked within the audit period            (e.g. "High Balance Report — 3 days")
+   months – months of the audit period                        (e.g. "Last 2 completed months", "Current", "3 CC forms")
+   list   – the hotel sends a list first, the auditor picks from it afterwards (contracts and the like)
+   The audit period is kept with the picks as _period = 'YYYY-MM|YYYY-MM'. */
+var _PP_LIST={'11':1,'14':1,'17':1,'20':1,'22':1,'68':1,'69':1,'70':1,'78':1,'80':1,'f1':1,'f2':1,'f6':1,'f46':1,'f51':1,'f54':1,'f55':1};
+function _ppType(id,pd){
+  if(!pd)return '';
+  var p=pd.period||'';
+  if(_PP_LIST[String(id)])return 'list';
+  if(/\bdays?\b|\bdates?\b/i.test(p))return 'days';
+  if(/select \d+ samples|select 1 month/i.test(p))return 'months';
+  if(/version|quarter|COI/i.test(p))return '';
+  if(/month|^current\b|^latest\b/i.test(p))return 'months';
+  return '';
+}
+function _ppNeeds(pd,id){return !!_ppType(id,pd);}
+var _PP_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function _ppPer(){var m=/^(\d{4}-\d{2})\|(\d{4}-\d{2})$/.exec(prepPicks._period||'');return m?{from:m[1],to:m[2]}:null;}
+function _ppMonths(){
+  var p=_ppPer();if(!p)return [];
+  var y=+p.from.slice(0,4),m=+p.from.slice(5),out=[];
+  while(out.length<36){
+    out.push({v:y+'-'+('0'+m).slice(-2),t:_PP_MON[m-1]+' '+y});
+    if(out[out.length-1].v===p.to)break;
+    m++;if(m>12){m=1;y++;}
+  }
+  return out;
+}
+function _ppPerText(){
+  var p=_ppPer();if(!p)return '';
+  var a=_PP_MON[+p.from.slice(5)-1],b=_PP_MON[+p.to.slice(5)-1],ya=p.from.slice(0,4),yb=p.to.slice(0,4);
+  return p.from===p.to?a+' '+ya:(ya===yb?a+'–'+b+' '+ya:a+' '+ya+' – '+b+' '+yb);
+}
+function _ppPeriod(){
+  if(!_canEdit())return;
+  var f=(document.getElementById('pp-from')||{}).value||'',t=(document.getElementById('pp-to')||{}).value||'';
+  if(f&&!t)t=f;if(t&&!f)f=t;
+  if(f&&f>t){var x=f;f=t;t=x;}
+  if(f)prepPicks._period=f+'|'+t;else delete prepPicks._period;
+  _lsSet(hotelKey('cpa_prep_picks'),JSON.stringify(prepPicks));
+  var hp=document.getElementById('hi-period');if(hp&&f){hp.value=_ppPerText();saveHI();}
+  buildPrepView();
+}
+function _ppPeriodHtml(){
+  var p=_ppPer()||{from:'',to:''},dis=_canEdit()?'':' disabled';
+  return '<div class="pp-period"><span class="pp-period-l">&#128197; '+esc(_ui('ppPer'))+'</span>'
+    +'<input type="month" id="pp-from" value="'+esc(p.from)+'" onchange="_ppPeriod()"'+dis+'> ~ '
+    +'<input type="month" id="pp-to" value="'+esc(p.to)+'" onchange="_ppPeriod()"'+dis+'></div>';
+}
+function _ppToks(v){return String(v||'').split(/\s*[,;]\s*/).filter(Boolean);}
+function _ppSortToks(a){
+  var key=function(t){var m=/^([A-Z][a-z]{2}) (\d{4})$/.exec(t),i=m?_PP_MON.indexOf(m[1]):-1;return i<0?'9'+t:m[2]+('0'+i).slice(-2);};
+  return a.slice().sort(function(x,y){var a1=key(x),b1=key(y);return a1<b1?-1:a1>b1?1:0;});
+}
+function _ppTog(id,t){
+  if(!_canEdit())return;
+  var a=_ppToks(prepPicks[id]),i=a.indexOf(t);
+  if(i>-1)a.splice(i,1);else a.push(t);
+  savePrepPick(id,_ppSortToks(a).join(', '));
+  buildPrepView();
+}
 function _ppHtml(id,pd){
-  if(!_ppNeeds(pd))return '';
-  var q=typeof id==='string'?"'"+id+"'":id;
+  var k=_ppType(id,pd);if(!k)return '';
+  var q=typeof id==='string'?"'"+id+"'":id,v=prepPicks[id]||'',x='';
+  if(k==='days'){
+    var p=_ppPer(),mn='',mx='';
+    if(p){mn=p.from+'-01';var y=+p.to.slice(0,4),m=+p.to.slice(5);mx=p.to+'-'+('0'+new Date(y,m,0).getDate()).slice(-2);}
+    x='<input type="date" title="'+esc(_ui('ppAdd'))+'"'+(mn?' min="'+mn+'" max="'+mx+'"':'')+' onchange="_ppAdd('+q+',this)">';
+  }else if(k==='months'){
+    var ms=_ppMonths(),tk=_ppToks(v);
+    x=ms.length?'<span class="pp-chips">'+ms.map(function(mo){
+        return '<button type="button" class="pp-chip'+(tk.indexOf(mo.t)>-1?' on':'')+'" onclick="_ppTog('+q+',\''+mo.t+'\')">'+esc(mo.t)+'</button>';
+      }).join('')+'</span>'
+      :'<span class="pp-hint">'+esc(_ui('ppNoPer'))+'</span>';
+  }
+  var ph=_ui(k==='days'?'ppPhD':k==='months'?'ppPhM':'ppPhL');
   return '<div class="prep-pick"><span class="prep-pick-l">&#128197; '+esc(_ui('ppLbl'))+'</span>'
-    +'<input type="text" value="'+esc(prepPicks[id]||'')+'" placeholder="'+esc(_ui('ppPh'))+'" oninput="savePrepPick('+q+',this.value)" autocomplete="off">'
-    +'<input type="date" title="'+esc(_ui('ppAdd'))+'" onchange="_ppAdd('+q+',this)"></div>';
+    +(k==='months'?x:'')
+    +'<input type="text" value="'+esc(v)+'" placeholder="'+esc(ph)+'" oninput="savePrepPick('+q+',this.value)" autocomplete="off">'
+    +(k==='days'?x:'')+'</div>';
 }
 function savePrepPick(id,val){
   if(!_canEdit())return;
@@ -1829,11 +1912,26 @@ function savePrepPick(id,val){
 }
 function _ppAdd(id,el){
   var v=el.value;if(!v||!_canEdit())return;
-  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var d=m?(+m[3])+' '+M[+m[2]-1]+' '+m[1]:v;
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v),d=m?(+m[3])+' '+_PP_MON[+m[2]-1]+' '+m[1]:v;
   var t=el.previousElementSibling,cur=(t.value||'').trim().replace(/[,;]\s*$/,'');
   t.value=cur?cur+', '+d:d;el.value='';
   savePrepPick(id,t.value);
+}
+/* Balance Sheet: one month for every BS document at once */
+function _ppBSIds(){var pd=getPrepData();return getAuditData().filter(function(it){return it.section==='Balance Sheet'&&_ppType(it.id,pd[it.id])==='months';}).map(function(it){return it.id;});}
+function _ppBS(v){
+  if(!_canEdit()||!v)return;
+  _ppBSIds().forEach(function(id){prepPicks[id]=v;});
+  _lsSet(hotelKey('cpa_prep_picks'),JSON.stringify(prepPicks));
+  buildPrepView();
+}
+function _ppBSHtml(){
+  var ms=_ppMonths(),vals={};
+  _ppBSIds().forEach(function(id){vals[prepPicks[id]||'']=1;});
+  var keys=Object.keys(vals),cur=keys.length===1?keys[0]:'';
+  return '<span class="pp-bs">'+esc(_ui('ppBS'))
+    +'<select id="pp-bs" onchange="_ppBS(this.value)"'+(ms.length&&_canEdit()?'':' disabled')+'><option value="">'+(ms.length?'—':esc(_ui('ppNoPer')))+'</option>'
+    +ms.map(function(mo){return '<option'+(mo.t===cur?' selected':'')+'>'+esc(mo.t)+'</option>';}).join('')+'</select></span>';
 }
 function mkPrepInlineHtml(id){
   var tps=prepTypes[id]||[];
@@ -1960,6 +2058,7 @@ function buildPrepView(){
     +'<button class="btn btn-g" onclick="window.print()" style="padding:5px 12px;font-size:12px">&#128438; '+(lang==='ko'?'인쇄':'Print')+'</button>'
     +'<button class="btn" onclick="resetPrepChecks()" style="padding:5px 12px;font-size:12px;background:#9C4B3E;color:#fff;border:none">&#8635; '+(lang==='ko'?'초기화':'Reset')+'</button>'
     +'</div>'
+    +_ppPeriodHtml()
     +(_hasCsa()?'<div class="cs-prep-note" style="margin:-6px 0 12px;font-size:12px;color:#2f6f73">🧾 '+esc(_ui('csPrep',{n:Object.keys(csaData.items).length}))+' · '+esc(csaData.file||'')+' <a href="javascript:void 0" onclick="_csClear()" style="color:#9C4B3E;margin-left:6px">'+esc(_ui('prClear'))+'</a></div>':'');
   /* General Prep section */
   var genAllDone=genReady===genTotal;
@@ -1993,7 +2092,7 @@ function buildPrepView(){
     var allDone=sr===si.length;
     html+='<div class="prep-sec-card">'
       +'<div class="prep-sec-hdr">'
-      +'<span class="prep-sec-name">'+esc(sec)+'</span>'
+      +'<span class="prep-sec-name">'+esc(sec)+'</span>'+(sec==='Balance Sheet'?_ppBSHtml():'')
       +'<span class="prep-sec-cnt'+(allDone?' done':'')+'">'+sr+' / '+si.length+'</span>'
       +'</div>';
     si.forEach(function(item){
@@ -2343,7 +2442,7 @@ function _buildExportObj(selPages){
     d.prep=_filterByIds(JSON.parse(localStorage.getItem(hotelKey('cpa_prep'))||'{}'),allIds);
     d.prepTypes=_filterByIds(JSON.parse(localStorage.getItem(hotelKey('cpa_prep_types'))||'{}'),allIds);
     d.prepRemarks=_filterByIds(JSON.parse(localStorage.getItem(hotelKey('cpa_prep_remarks'))||'{}'),allIds);
-    d.prepPicks=_filterByIds(JSON.parse(localStorage.getItem(hotelKey('cpa_prep_picks'))||'{}'),allIds);
+    d.prepPicks=(function(o){var f=_filterByIds(o,allIds);if(o._period)f._period=o._period;return f;})(JSON.parse(localStorage.getItem(hotelKey('cpa_prep_picks'))||'{}'));
     d.genPrep=JSON.parse(localStorage.getItem(hotelKey('cpa_gen_prep'))||'{}');
   }
   return d;
@@ -2481,7 +2580,14 @@ function _doImport(d){
   if(d.prep)applyData('cpa_prep',d.prep);
   if(d.prepTypes)applyData('cpa_prep_types',d.prepTypes);
   if(d.prepRemarks)applyData('cpa_prep_remarks',d.prepRemarks);
-  if(d.prepPicks)applyData('cpa_prep_picks',d.prepPicks);
+  if(d.prepPicks){
+    applyData('cpa_prep_picks',d.prepPicks);
+    /* the audit period is not an item: kept when importing (Merge fills it only if this hotel has none) */
+    if(/^\d{4}-\d{2}\|\d{4}-\d{2}$/.test(d.prepPicks._period||'')){
+      var ep=_readJSON(hotelKey('cpa_prep_picks'));
+      if(!merge||!ep._period){ep._period=d.prepPicks._period;if(!_lsSet(hotelKey('cpa_prep_picks'),JSON.stringify(ep)))throw new Error(_saveErr||'save');}
+    }
+  }
   if(d.genPrep){
     var eg=_readJSON(hotelKey('cpa_gen_prep'));
     _mergeObjs(eg,d.genPrep);if(!_lsSet(hotelKey('cpa_gen_prep'),JSON.stringify(eg)))throw new Error(_saveErr||'save');
@@ -3007,6 +3113,8 @@ function buildDash(){
     +'<span><span class="sb-ldot" style="background:#8B93A0"></span>N/A</span>'
     +'<span><span class="sb-ldot" style="background:#3C6E58"></span>Yes</span>'
     +'</div>';
+  /* score cards: the bar is Yes vs No of the answered items, the same base as the % */
+  var scoreLegend='<div class="sb-legend"><span><span class="sb-ldot" style="background:#9C4B3E"></span>No</span><span><span class="sb-ldot" style="background:#3C6E58"></span>Yes</span></div>';
   var riskRowsHtml='';
   ['Key','HR'].forEach(function(r){
     var ri=getAuditData().filter(function(i){return i.risk===r;});
@@ -3023,10 +3131,7 @@ function buildDash(){
       +'<div class="sb-lbl">'+esc(r)+'<span style="font-size:10px;color:var(--mu);font-weight:400;margin-left:3px">('+rt+')</span></div>'
       +'<div class="sb-bar-wrap" style="position:relative">'
       +(rn>0?'<div class="sb-bar-n" style="flex:'+rn+'"></div>':'')
-      +(ra>0?'<div class="sb-bar-na" style="flex:'+ra+'"></div>':'')
-      +(rh>0?'<div style="flex:'+rh+';background:#B8862E;height:100%;flex-shrink:0"></div>':'')
       +(ry>0?'<div class="sb-bar-y" style="flex:'+ry+'"></div>':'')
-      +((rt-rd)>0?'<div style="flex:'+(rt-rd)+'"></div>':'')
       +(rappl>0?'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap">'+ryp+'%</span>':'')
       +'</div>'
       +'<div class="sb-score">'+ry+'/'+rappl+'</div>'
@@ -3057,10 +3162,7 @@ function buildDash(){
       +'<div class="sb-lbl">'+slink+'</div>'
       +'<div class="sb-bar-wrap" style="position:relative">'
       +(sn>0?'<div class="sb-bar-n" style="flex:'+sn+'"></div>':'')
-      +(sa>0?'<div class="sb-bar-na" style="flex:'+sa+'"></div>':'')
-      +(sh>0?'<div style="flex:'+sh+';background:#B8862E;height:100%;flex-shrink:0"></div>':'')
       +(sy>0?'<div class="sb-bar-y" style="flex:'+sy+'"></div>':'')
-      +((st-sd)>0?'<div style="flex:'+(st-sd)+'"></div>':'')
       +(sappl>0?'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap">'+syp+'%</span>':'')
       +'</div>'
       +'<div class="sb-score">'+sy+'/'+sappl+'</div>'
@@ -3078,13 +3180,10 @@ function buildDash(){
   // ── Main score bar ──
   var mainBar='<div class="sb-big-bar-wrap" style="position:relative">'
     +(nc>0?'<div class="sb-bar-n" style="flex:'+nc+'"></div>':'')
-    +(ac>0?'<div class="sb-bar-na" style="flex:'+ac+'"></div>':'')
-    +(hc>0?'<div style="flex:'+hc+';background:#B8862E;height:100%;flex-shrink:0"></div>':'')
     +(yc>0?'<div class="sb-bar-y" style="flex:'+yc+'"></div>':'')
-    +(pend>0?'<div style="flex:'+pend+'"></div>':'')
     +(applicable>0?'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;font-weight:800;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap">'+yesPct+'%</span>':'')
     +'</div>'
-    +'<div style="text-align:right;font-size:12px;font-weight:700;color:#1B2A41;margin-top:6px">'+yc+' / '+applicable+' <span style="color:var(--mu);font-weight:400;font-size:11px">YES / Applicable (excl. N/A)</span></div>';
+    +'<div style="text-align:right;font-size:12px;font-weight:700;color:#1B2A41;margin-top:6px">'+yc+' / '+applicable+' <span style="color:var(--mu);font-weight:400;font-size:11px">YES / (YES + NO)</span></div>';
 
   // ── BS Guide ──
   var bsTotal=typeof bsData!=='undefined'?bsData.length:0;
@@ -3155,11 +3254,11 @@ function buildDash(){
     // 2×2 grid
     +'<div class="sb-grid">'
     // CPA Total Score
-    +'<div class="sb-card"><div class="sb-card-hdr">'+totalScL+'</div><div class="sb-card-body">'+legend+mainBar+'</div></div>'
+    +'<div class="sb-card"><div class="sb-card-hdr">'+totalScL+'</div><div class="sb-card-body">'+scoreLegend+mainBar+'</div></div>'
     // CPA Scores by Risk
-    +'<div class="sb-card"><div class="sb-card-hdr">'+riskScL+'</div><div class="sb-card-body">'+legend+riskRowsHtml+'</div></div>'
+    +'<div class="sb-card"><div class="sb-card-hdr">'+riskScL+'</div><div class="sb-card-body">'+scoreLegend+riskRowsHtml+'</div></div>'
     // CPA Scores by Process
-    +'<div class="sb-card"><div class="sb-card-hdr">'+procScL+'</div><div class="sb-card-body">'+legend+procRowsHtml+'</div></div>'
+    +'<div class="sb-card"><div class="sb-card-hdr">'+procScL+'</div><div class="sb-card-body">'+scoreLegend+procRowsHtml+'</div></div>'
     // CPA Testing Progress
     +'<div class="sb-card"><div class="sb-card-hdr">'+progL+'</div>'
     +'<div class="sb-card-body">'
@@ -3832,20 +3931,20 @@ var FOCUSED_PREP_DATA={
   'f3':{en:'Credit Meeting Minutes — 2 most recent months',ko:'Credit Meeting 회의록 — 최근 2개월분',ja:'Credit Meeting議事録 — 直近2ヶ月分',period:'Last 2 completed months',docmxRef:'DocMX: Credit Meeting Pack'},
   'f4':{en:'Annual Credit Review documentation (approved credit limits, business volume, payment history)',ko:'Annual Credit Review 서류 (승인 여신 한도·거래 규모·지급 이력 포함)',ja:'Annual Credit Review書類（承認済み与信枠・取引量・支払履歴を含む）',period:'Latest available',docmxRef:'DocMX: Credit Meeting Pack / Annual Credit Renewal'},
   'f5':{en:'High Balance Report — 3 days',ko:'High Balance Report — 3일분',ja:'High Balance Report — 3日分',period:'Select 3 days from last 2 completed months',docmxRef:'DocMX: High Balance - All Payment Methods (OTC)'},
-  'f6':{en:'3 Sales Contracts (group/guest deposits) + PMS Advance Deposit report — 3 months',ko:'Sales Contract 3건 (단체/고객 Deposit 관련) + PMS 사전 Deposit 보고서 — 3개월',ja:'Sales Contract 3件（団体/ゲストDeposit関連）+ PMSAdvance Deposit Report — 3ヶ月分',period:'Last 2 completed months',docmxRef:''},
+  'f6':{en:'List of Sales Contracts with group/guest deposits (auditor will select 3) + PMS Advance Deposit report — 3 months',ko:'단체/고객 Deposit 관련 Sales Contract 목록 (Auditor가 3건 선정) + PMS 사전 Deposit 보고서 — 3개월',ja:'団体/ゲストDeposit関連のSales Contract一覧（Auditorが3件を選定）+ PMS Advance Deposit Report — 3ヶ月分',period:'Last 2 completed months',docmxRef:''},
   'f7':{en:'Credit Card Reconciliation — 3 days',ko:'신용카드 Reconciliation — 3일분',ja:'クレジットカードReconciliation — 3日分',period:'Select 3 days',docmxRef:''},
   'f8':{en:'CC terminal refund authorization settings screenshot + list of TMs authorized to process refunds',ko:'신용카드 단말기 Refund 권한 설정 화면 + Refund 처리 권한 TM 명단',ja:'CCターミナルRefund権限設定スクリーンショット + Refund処理権限TM名簿',period:'Current',docmxRef:''},
   'f9':{en:'3 Credit Card Authorization Forms / POS Receipts (check full CC details are not exposed)',ko:'신용카드 승인 서식(CC Auth Form) / POS 영수증 3건 (전체 카드 정보 노출 여부 확인용)',ja:'クレジットカード承認書式（CC Auth Form）/ POSレシート3件（全カード情報露出確認用）',period:'Select 3 samples',docmxRef:''},
   'f10':{en:'Bad Debt Provision calculation — 2 most recent months (include even if provision amount is zero)',ko:'대손충당금 계산 내역 — 최근 2개월분 (금액이 0인 경우도 포함)',ja:'貸倒引当金計算明細 — 直近2ヶ月分（引当金額がゼロの場合も含む）',period:'Last 2 completed months',docmxRef:'DocMX: Bad Debts Provision'},
-  'f11':{en:'All latest BS Account Reconciliations — full set',ko:'최신 BS 계정 조정 명세서 — 전체',ja:'BS Account Reconciliation — 全勘定の最新セット',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  'f12':{en:'BS Account Reconciliations — Other Receivable accounts',ko:'BS 계정 조정 명세서 — 기타 미수금(Other Receivable) 계정',ja:'BS Account Reconciliation — その他未収金（Other Receivable）勘定',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  'f13':{en:'BS Account Reconciliations — Prepaid / Depreciation / Amortization schedules',ko:'BS 계정 조정 명세서 — Prepaid / 감가상각 / 무형자산상각 명세서',ja:'BS Account Reconciliation — Prepaid / 減価償却 / 償却スケジュール',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  'f14':{en:'BS Account Reconciliations — all Accrual accounts + supporting docs',ko:'BS 계정 조정 명세서 — 전체 Accrual 계정 + 관련 증빙 자료',ja:'BS Account Reconciliation — 全Accrual勘定 + 関連証憑書類',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  'f15':{en:'BS Account Reconciliations — Other Liability accounts',ko:'BS 계정 조정 명세서 — 기타 부채(Other Liability) 계정',ja:'BS Account Reconciliation — その他負債（Other Liability）勘定',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  'f16':{en:'BS Account Reconciliations — Clearing Accounts & Zero-balance accounts with activity',ko:'BS 계정 조정 명세서 — Clearing Account 및 거래 내역 있는 Zero Balance 계정',ja:'BS Account Reconciliation — Clearing AccountおよびZero Balance（取引あり）勘定',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  'f17':{en:'BS Account Reconciliations + detailed Gift Card / Gift Certificate tracking schedule',ko:'BS 계정 조정 명세서 + Gift Card/Certificate 세부 추적 명세서',ja:'BS Account Reconciliation + Gift Card/Gift Certificate詳細追跡明細書',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  'f18':{en:'BS Account Reconciliations — Owner Distribution & Contribution accounts + Management Contract',ko:'BS 계정 조정 명세서 — Owner Distribution/Contribution 계정 + 위탁경영 계약서',ja:'BS Account Reconciliation — Owner Distribution/Contribution勘定 + 運営委託契約書',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
-  'f19':{en:'BS Account Reconciliations — accounts not covered in other BS questions',ko:'BS 계정 조정 명세서 — 다른 항목에서 별도 검토되지 않는 기타 계정',ja:'BS Account Reconciliation — 他のBS質問項目で個別検討されないその他勘定',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
+  'f11':{en:'All latest BS Account Reconciliations — full set',ko:'최신 BS 계정 조정 명세서 — 전체',ja:'BS Account Reconciliation — 全勘定の最新セット',period:'Last completed month',docmxRef:''},
+  'f12':{en:'BS Account Reconciliations — Other Receivable accounts',ko:'BS 계정 조정 명세서 — 기타 미수금(Other Receivable) 계정',ja:'BS Account Reconciliation — その他未収金（Other Receivable）勘定',period:'Last completed month',docmxRef:''},
+  'f13':{en:'BS Account Reconciliations — Prepaid / Depreciation / Amortization schedules',ko:'BS 계정 조정 명세서 — Prepaid / 감가상각 / 무형자산상각 명세서',ja:'BS Account Reconciliation — Prepaid / 減価償却 / 償却スケジュール',period:'Last completed month',docmxRef:''},
+  'f14':{en:'BS Account Reconciliations — all Accrual accounts + supporting docs',ko:'BS 계정 조정 명세서 — 전체 Accrual 계정 + 관련 증빙 자료',ja:'BS Account Reconciliation — 全Accrual勘定 + 関連証憑書類',period:'Last completed month',docmxRef:''},
+  'f15':{en:'BS Account Reconciliations — Other Liability accounts',ko:'BS 계정 조정 명세서 — 기타 부채(Other Liability) 계정',ja:'BS Account Reconciliation — その他負債（Other Liability）勘定',period:'Last completed month',docmxRef:''},
+  'f16':{en:'BS Account Reconciliations — Clearing Accounts & Zero-balance accounts with activity',ko:'BS 계정 조정 명세서 — Clearing Account 및 거래 내역 있는 Zero Balance 계정',ja:'BS Account Reconciliation — Clearing AccountおよびZero Balance（取引あり）勘定',period:'Last completed month',docmxRef:''},
+  'f17':{en:'BS Account Reconciliations + detailed Gift Card / Gift Certificate tracking schedule',ko:'BS 계정 조정 명세서 + Gift Card/Certificate 세부 추적 명세서',ja:'BS Account Reconciliation + Gift Card/Gift Certificate詳細追跡明細書',period:'Last completed month',docmxRef:''},
+  'f18':{en:'BS Account Reconciliations — Owner Distribution & Contribution accounts + Management Contract',ko:'BS 계정 조정 명세서 — Owner Distribution/Contribution 계정 + 위탁경영 계약서',ja:'BS Account Reconciliation — Owner Distribution/Contribution勘定 + 運営委託契約書',period:'Last completed month',docmxRef:''},
+  'f19':{en:'BS Account Reconciliations — accounts not covered in other BS questions',ko:'BS 계정 조정 명세서 — 다른 항목에서 별도 검토되지 않는 기타 계정',ja:'BS Account Reconciliation — 他のBS質問項目で個別検討されないその他勘定',period:'Last completed month',docmxRef:''},
   'f20':{en:'House Fund Audit sheets — 3 consecutive months',ko:'하우스 펀드 감사 시트 — 연속 3개월분',ja:'House Fund監査シート — 連続3ヶ月分',period:'Last 3 completed months',docmxRef:'DocMX: House Fund'},
   'f21':{en:'General Cashier Report + bank deposit slips — 3 days',ko:'General Cashier Report + 은행 입금 전표 — 3일분',ja:'General Cashier Report + 銀行入金票 — 3日分',period:'Select 3 days from last 2 completed months',docmxRef:'DocMX: General Cashier Report'},
   'f22':{en:'System-generated Refund Report (e.g. OnQ REFUNDRT) — 3 samples',ko:'시스템 생성 Refund Report (예: OnQ REFUNDRT) — 3건',ja:'システム生成Refund Report（例：OnQ REFUNDRT）— 3サンプル',period:'Select 3 samples',docmxRef:'DocMX: Refund Report'},
@@ -3861,7 +3960,7 @@ var FOCUSED_PREP_DATA={
   'f32':{en:'Bank-issued Authorized Bank Signatory list — all operating accounts',ko:'은행 발행 승인 서명 권한자 명단 — 전체 운영 계좌',ja:'銀行発行の承認済み銀行署名権限者リスト — 全運営口座',period:'Current (bank-issued)',docmxRef:''},
   'f33':{en:'Management Agreement — FF&E terms',ko:'위탁경영 계약서 — FF&E 조항',ja:'運営委託契約書 — FF&E条項',period:'Latest available',docmxRef:''},
   'f34':{en:'MA/BAMA FF&E terms + FF&E provision calculations (2 months) + related JVs + B/S accounts',ko:'MA/BAMA FF&E 조항 + FF&E 충당금 계산 내역 (2개월) + 관련 JV + B/S 계정',ja:'MA/BAMA FF&E条項 + FF&E引当金計算（2ヶ月）+ 関連JV + B/S勘定',period:'Last 2 completed months',docmxRef:'DocMX: FF&E'},
-  'f35':{en:'Owner-related B/S account balances + bank statements review (if applicable)',ko:'오너 관련 B/S 계정 잔액 + 은행 명세서 검토 (해당 시)',ja:'オーナー関連B/S勘定残高 + 銀行明細書（該当する場合）',period:'Last completed month',docmxRef:'DocMX: Balance Sheet'},
+  'f35':{en:'Owner-related B/S account balances + bank statements review (if applicable)',ko:'오너 관련 B/S 계정 잔액 + 은행 명세서 검토 (해당 시)',ja:'オーナー関連B/S勘定残高 + 銀行明細書（該当する場合）',period:'Last completed month',docmxRef:''},
   'f36':{en:'SOD Matrix — 2 most recent completed (Q2 & Q4 or latest available)',ko:'SOD 매트릭스 — 최근 2개 완성본 (Q2·Q4 또는 최신)',ja:'SODマトリックス — 最新完成2件（Q2・Q4または最新）',period:'Latest 2 completed',docmxRef:''},
   'f37':{en:'License & Permit tracking sheet with expiry dates — all required licenses',ko:'만료일 포함 라이선스·허가증 추적 목록 — 전체 필요 라이선스',ja:'有効期限記載のライセンス・許可証追跡シート — 全必要ライセンス',period:'Current version',docmxRef:''},
   'f38':{en:'Latest quarterly UAR — all applicable systems (GL, OnQ OA, Payroll, PROPPLAN, POS, PMS, Procurement, DocMX, Bank Portal)',ko:'최신 분기별 UAR — 전체 해당 시스템 (GL, OnQ OA, 급여, PROPPLAN, POS, PMS, 구매, DocMX, Bank Portal)',ja:'最新四半期UAR — 全該当システム（GL、OnQ OA、給与、PROPPLAN、POS、PMS、調達、DocMX、Bank Portal）',period:'Latest completed quarter',docmxRef:'IDM: Hotel UAR Certification'},
@@ -3872,16 +3971,16 @@ var FOCUSED_PREP_DATA={
   'f43':{en:'Payroll Register (or equivalent report) — 1 pay period from each of 2 months',ko:'급여 대장 (또는 동등 보고서) — 서로 다른 2개월 각 1회 급여기간',ja:'給与台帳（または同等レポート）— 異なる2ヶ月 各1給与期間',period:'Last 2 completed months',docmxRef:''},
   'f44':{en:'Payroll Change Report — 1 pay period from each of 2 months',ko:'급여 변경 보고서 — 서로 다른 2개월 각 1회 급여기간',ja:'給与変更レポート — 異なる2ヶ月 各1給与期間',period:'Last 2 completed months',docmxRef:''},
   'f45':{en:'Authorization forms / Personnel Action Forms (PAFs) matching all changes in Payroll Change Report',ko:'급여 변경 보고서의 모든 변경 사항에 해당하는 승인 서식 / 인사 조치 폼(PAF)',ja:'給与変更レポートの全変更事項に対応する承認フォーム / 人事措置フォーム（PAF）',period:'Same period as Payroll Change Report',docmxRef:''},
-  'f46':{en:'3 high-value / high-risk active contracts (hotel operations)',ko:'고액·고위험 유효 계약서 3건 (호텔 운영 관련)',ja:'高額・高リスクの有効な契約書3件（ホテル運営関連）',period:'Currently active',docmxRef:'DocMX: Contracts'},
-  'f47':{en:'Same 3 contracts from f46 + evidence of legal approval or use of Hilton standard template',ko:'f46과 동일한 계약서 3건 + 법무 승인 증빙 또는 힐튼 표준 계약서 사용 근거',ja:'f46と同じ契約書3件 + 法務承認の証拠またはHilton標準テンプレート使用根拠',period:'Currently active',docmxRef:'DocMX: Contracts'},
+  'f46':{en:'List of active contracts (hotel operations) — auditor will select 3 high-value / high-risk',ko:'유효 계약서 목록 (호텔 운영 관련) — Auditor가 고액·고위험 3건 선정',ja:'有効な契約書一覧（ホテル運営関連）— Auditorが高額・高リスクの3件を選定',period:'Currently active',docmxRef:'DocMX: Contracts'},
+  'f47':{en:'For the 3 contracts selected from the f46 list: evidence of legal approval or use of Hilton standard template',ko:'f46 목록에서 선정한 계약서 3건의 법무 승인 증빙 또는 힐튼 표준 계약서 사용 근거',ja:'f46の一覧から選定した契約書3件の法務承認の証拠またはHilton標準テンプレート使用根拠',period:'Currently active',docmxRef:'DocMX: Contracts'},
   'f48':{en:'Certificate of Insurance (COI) — 3 high-risk vendors per GPIP risk category',ko:'보험 증명서 (COI) — GPIP 고위험 구분 공급업체 3개사',ja:'保険証明書（COI）— GPIPリスク区分の高リスク供給業者3社',period:'Currently active COIs',docmxRef:'DocMX: Insurance'},
   'f49':{en:'OA Adjustment records — 3 samples from different business dates',ko:'OA Adjustment 기록 — 서로 다른 영업일 3건',ja:'OA Adjustment記録 — 異なる営業日3件',period:'Select 3 different dates',docmxRef:''},
   'f50':{en:'Daily Rate Report + Rate Change Report (3 days) — printed after night audit',ko:'일일 요금 보고서 + 요금 변경 보고서 (3일분) — 나이트 오딧 후 출력본',ja:'日次料金レポート + 料金変更レポート（3日分）— ナイトオーディット後印刷',period:'Select 3 days',docmxRef:''},
   'f51':{en:'C&E Function Tracker (system-generated if possible) + BEO for 3 high-value functions',ko:'C&E 행사 추적기 (가능 시 시스템 생성) + 고액 행사 3건의 BEO',ja:'C&Eファンクショントラッカー（可能ならシステム生成）+ 高額ファンクション3件のBEO',period:'Select 3 recent high-value functions',docmxRef:''},
   'f52':{en:'System-generated Allowance & Adjustment Report — 3 days (for department head review)',ko:'시스템 생성 Allowance & Adjustment 보고서 — 3일분 (부서장 검토용)',ja:'システム生成Allowance & Adjustmentレポート — 3日分（部門長審査用）',period:'Select 3 days',docmxRef:'DocMX: Allowance Report'},
   'f53':{en:'System-generated Allowance & Adjustment Report — 3 days (for OL/FL bi-weekly review)',ko:'시스템 생성 Allowance & Adjustment 보고서 — 3일분 (OL/FL 격주 검토용)',ja:'システム生成Allowance & Adjustmentレポート — 3日分（OL/FL隔週審査用）',period:'Select 3 days within 2-week review period',docmxRef:'DocMX: Allowance Report'},
-  'f54':{en:'Group contracts / barter agreements with complimentary or promotional rooms — 3 samples',ko:'무료 객실·판촉 패키지 단체 계약 또는 바터 계약 — 3건',ja:'無料客室・販促パッケージ付き団体契約またはバーター契約 — 3件',period:'Latest available',docmxRef:''},
-  'f55':{en:'3 purchases > USD 5,000 (PO / Contracts) + competitive quotes or HSM approval evidence',ko:'USD 5,000 초과 구매 3건 (PO / 계약서) + 경쟁 견적서 또는 HSM 승인 증빙',ja:'USD 5,000超の購買3件（PO / 契約書）+ 競合見積書またはHSM承認証拠',period:'Current year',docmxRef:''},
+  'f54':{en:'List of group contracts / barter agreements with complimentary or promotional rooms — auditor will select 3',ko:'무료 객실·판촉 패키지 단체 계약 또는 바터 계약 목록 — Auditor가 3건 선정',ja:'無料客室・販促パッケージ付き団体契約またはバーター契約一覧 — Auditorが3件を選定',period:'Latest available',docmxRef:''},
+  'f55':{en:'List of purchases > USD 5,000 (PO / Contracts) this year — auditor will select 3 (then competitive quotes or HSM approval evidence)',ko:'올해 USD 5,000 초과 구매 목록 (PO / 계약서) — Auditor가 3건 선정 (이후 경쟁 견적서 또는 HSM 승인 증빙)',ja:'今年のUSD 5,000超の購買一覧（PO / 契約書）— Auditorが3件を選定（その後、競合見積書またはHSM承認証拠）',period:'Current year',docmxRef:''},
   'f56':{en:'Master Vendor Change Report — 2 most recent months',ko:'Master Vendor Change Report — 최근 2개월분',ja:'Master Vendor Change Report — 直近2ヶ月分',period:'Last 2 completed months',docmxRef:'DocMX: Master Vendors Report'},
   'f57':{en:'Names of TMs responsible for each AP/procurement task (SOD verification) + Master Vendor Report (latest)',ko:'AP/구매 시스템 각 업무 담당 TM 명단 (직무분장 확인용) + Master Vendor Report (최신)',ja:'AP・調達業務担当TM名簿（職務分離確認用）+ Master Vendor Report（最新）',period:'Current',docmxRef:''},
   'f58':{en:'Payment Run Reports — 1 run from each of 2 different months',ko:'Payment Run Report — 서로 다른 2개월 각 1회분',ja:'Payment Run Report — 異なる2ヶ月 各1回分',period:'Last 2 completed months',docmxRef:'DocMX: Payment Document'},
@@ -5269,9 +5368,8 @@ window.addEventListener('beforeunload',function(e){
 Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목록을 PDF로 만들어 호텔에 보낼 메일을 만듭니다',
   rqTitle:'✉ 호텔에 자료 요청',rqSub:'준비 서류 목록을 PDF로 만들어 메일에 첨부합니다. 호텔은 서류마다 DocMX / File / Paper 중 하나를 고르고 PDF를 저장해 회신합니다.',
   rqScope:'보낼 항목',rqPend:'아직 준비 안 된 항목만 ({n}개)',rqAll:'전체 ({n}개)',rqDue:'회신 기한 (선택)',rqTo:'받는 사람 이메일 (선택, 여러 명은 ; 로 구분)',
-  rqStepT:'✉ Outlook 메일 만들기',rqStep1:'「Outlook 열기」를 누르면 받는 사람과 제목이 들어간 새 메일이 열리고, 메일 본문(Calibri 11pt)이 복사됩니다.',rqStep1b:'「Outlook 열기」를 누르면 받는 사람·제목·본문이 들어간 새 메일이 열립니다.',rqStep2:'메일 본문 칸을 누르고 Ctrl+V로 붙여넣습니다.',rqStep3:'「⇓ PDF로 저장」으로 받은 PDF를 첨부하고 보냅니다.',rqStepNote:'처음에는 브라우저 위쪽에 Outlook을 열지 묻는 창이 뜹니다. 「열기」를 누르세요.',rqGo:'✉ Outlook 열기',rqReclip:'📋 본문 다시 복사',rqClipOk:'본문이 복사되었습니다. Outlook 메일 본문에서 Ctrl+V를 누르세요.',rqClipErr:'본문을 복사하지 못했습니다. 「본문 다시 복사」를 눌러 주세요.',
+  rqStepT:'✉ Outlook 메일 만들기',rqStep1:'Outlook 새 메일이 열리면 「⇓ PDF로 저장」으로 받은 PDF를 첨부해 보내세요.',rqGo:'✉ Outlook 열기',
   rqEml:'✉ Outlook 메일 만들기',rqPdf:'⇓ PDF로 저장',rqClose:'닫기',
-  rqEmlDone:'Outlook 새 메일을 열었습니다. 「⇓ PDF로 저장」으로 받은 PDF를 첨부해 보내세요. 메일 창이 열리지 않으면 브라우저 위쪽에 뜬 「열기」를 누르세요.',
   rqPdfDone:'PDF를 내려받았습니다. 메일에 첨부해 보내세요.',
   rqReplyH:'호텔이 회신한 PDF를 받았다면',rqReply:'📥 회신 PDF 불러오기',
   rqLoading:'PDF를 만드는 중…',rqLibErr:'PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.',rqNone:'보낼 항목이 없습니다.',
@@ -5283,9 +5381,8 @@ Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목�
 Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hotel with the document list as a PDF',
   rqTitle:'✉ Request documents from the hotel',rqSub:'The document list is made into a PDF to attach to an email. The hotel picks DocMX / File / Paper for each document and sends the saved PDF back.',
   rqScope:'Items to send',rqPend:'Only items not yet ready ({n})',rqAll:'All items ({n})',rqDue:'Reply by (optional)',rqTo:'To (optional; separate several with ;)',
-  rqStepT:'✉ Create Outlook email',rqStep1:'Click “Open Outlook”. A new email opens with the recipients and subject, and the email text (Calibri 11pt) is copied.',rqStep1b:'Click “Open Outlook”. A new email opens with the recipients, subject and text.',rqStep2:'Click in the body of the email and press Ctrl+V.',rqStep3:'Attach the PDF from “⇓ Save as PDF” and send.',rqStepNote:'The first time, the browser asks at the top whether to open Outlook. Click “Open”.',rqGo:'✉ Open Outlook',rqReclip:'📋 Copy the text again',rqClipOk:'The email text is copied. Press Ctrl+V in the body of the Outlook email.',rqClipErr:'The email text could not be copied. Click “Copy the text again”.',
+  rqStepT:'✉ Create Outlook email',rqStep1:'When the new Outlook email opens, attach the PDF from “⇓ Save as PDF” and send it.',rqGo:'✉ Open Outlook',
   rqEml:'✉ Create Outlook email',rqPdf:'⇓ Save as PDF',rqClose:'Close',
-  rqEmlDone:'A new Outlook email was opened. Attach the PDF from “⇓ Save as PDF” and send it. If no email window opens, click “Open” in the prompt at the top of the browser.',
   rqPdfDone:'The PDF was downloaded. Attach it to your email.',
   rqReplyH:'Received the hotel’s reply PDF?',rqReply:'📥 Load reply PDF',
   rqLoading:'Making the PDF…',rqLibErr:'The PDF tool could not be loaded. Check the internet connection and try again.',rqNone:'There are no items to send.',
@@ -5297,9 +5394,8 @@ Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hote
 Object.assign(_UI.ja,{rqBtn:'✉ 資料依頼メール',rqTip:'準備書類リストを PDF にしてホテルに送るメールを作ります',
   rqTitle:'✉ ホテルへの資料依頼',rqSub:'準備書類リストを PDF にしてメールに添付します。ホテルは書類ごとに DocMX / File / Paper のどれかを選び、PDF を保存して返信します。',
   rqScope:'送る項目',rqPend:'まだ準備できていない項目のみ（{n} 件）',rqAll:'すべて（{n} 件）',rqDue:'返信期限（任意）',rqTo:'宛先メール（任意、複数は ; で区切る）',
-  rqStepT:'✉ Outlook メールを作成',rqStep1:'「Outlook を開く」を押すと、宛先と件名が入った新規メールが開き、本文（Calibri 11pt）がコピーされます。',rqStep1b:'「Outlook を開く」を押すと、宛先・件名・本文が入った新規メールが開きます。',rqStep2:'メール本文欄を押して Ctrl+V で貼り付けます。',rqStep3:'「⇓ PDF で保存」で保存した PDF を添付して送信します。',rqStepNote:'初回は、ブラウザ上部に Outlook を開くかどうかの確認が出ます。「開く」を押してください。',rqGo:'✉ Outlook を開く',rqReclip:'📋 本文をもう一度コピー',rqClipOk:'本文をコピーしました。Outlook のメール本文で Ctrl+V を押してください。',rqClipErr:'本文をコピーできませんでした。「本文をもう一度コピー」を押してください。',
+  rqStepT:'✉ Outlook メールを作成',rqStep1:'Outlook の新規メールが開いたら、「⇓ PDF で保存」で保存した PDF を添付して送ってください。',rqGo:'✉ Outlook を開く',
   rqEml:'✉ Outlook メールを作成',rqPdf:'⇓ PDF で保存',rqClose:'閉じる',
-  rqEmlDone:'Outlook の新規メールを開きました。「⇓ PDF で保存」で保存した PDF を添付して送ってください。メール画面が開かない場合は、ブラウザ上部に出た「開く」を押してください。',
   rqPdfDone:'PDF をダウンロードしました。メールに添付して送ってください。',
   rqReplyH:'ホテルから返信 PDF を受け取ったら',rqReply:'📥 返信 PDF を読み込む',
   rqLoading:'PDF を作成中…',rqLibErr:'PDF ツールを読み込めませんでした。インターネット接続を確認して、もう一度押してください。',rqNone:'送る項目がありません。',
@@ -5357,7 +5453,7 @@ function _rqItems(scope){
     if(scope!=='all'&&prepChecks[it.id])return;
     var t=prepTypes[it.id]||[];
     var pre=t.length===1?({dmx:'DocMX',file:'File',paper:'Paper'})[t[0]]||'':'';
-    out.push({id:String(it.id),no:String(dispId(it.id)),sec:it.section,text:d.en,period:d.period||'',ref:d.docmxRef||'',pre:pre,pick:prepPicks[it.id]||''});
+    out.push({id:String(it.id),no:String(dispId(it.id)),sec:it.section,text:d.en,period:d.period||'',ref:d.docmxRef||'',pre:pre,pick:prepPicks[it.id]||'',pk:_ppType(it.id,d)});
   });
   return out;
 }
@@ -5426,7 +5522,7 @@ function _rqBuild(P,rows,o){
       var lines=_rqWrap(_rqTx(r.text),font,8.5,docW);
       var sub=[r.period?'Period: '+_rqTx(r.period):'',r.ref?_rqTx(r.ref):''].filter(Boolean).join('   |   ');
       var subL=sub?_rqWrap(sub,font,7.2,docW):[];
-      var pickL=r.pick?_rqWrap('Selected by auditor: '+_rqTx(r.pick),bold,7.6,docW):[];
+      var pickL=r.pick?_rqWrap(({days:'Dates requested: ',months:'Month(s) requested: '}[r.pk]||'Selected by auditor: ')+_rqTx(r.pick),bold,7.6,docW):[];
       var h=Math.max(26,8+lines.length*10.5+subL.length*9.5+pickL.length*10);
       var secH=r.sec!==sec?16:0;
       if(y-h-secH<M+22){newPage(false);sec=null;secH=16;}
@@ -5464,49 +5560,28 @@ function _rqBuild(P,rows,o){
 }
 function _rqB64(u8){var s='',CH=0x8000;for(var i=0;i<u8.length;i+=CH)s+=String.fromCharCode.apply(null,u8.subarray(i,i+CH));return btoa(s);}
 /* 2027.v21: the email is opened as a mailto: new message (Edge flags downloaded .eml files as dangerous). */
-/* 2027.v24: a mailto: body is plain text in Outlook's own default font, so the body is put on the clipboard as
-   Calibri 11pt HTML and pasted (Ctrl+V); the mail opens with recipients and subject only. Without the clipboard API
-   the plain body goes into the mailto: link as before. */
+/* 2027.v25: the text goes into the mailto: link again (the user did not want to paste it); Outlook shows it in
+   the user's own default font. A short step window comes first because Outlook covers the browser afterwards. */
 function _rqBody(o){
   var ad=_rqDate((document.getElementById('hi-date')||{}).value),due=_rqDate(o.due),aud=(document.getElementById('hi-auditor')||{}).value||'';
-  var P=[['Dear Finance Team,'],
-    ['In preparation for the CPA peer audit'+(ad?' on '+ad:'')+', please find attached the list of documents we will need to review ('+o.n+' items).'],
-    ['For each item, please select in the attached PDF how it will be provided and complete the Remark column as follows:'],
-    ['*File','please name each file starting with its number in the list (e.g. "4_AP Aging Report") and send the files by email or via a shared folder as soon as they are ready.'],
-    ['*DocMX','if the document name in DocMX differs from the one shown in the list (or none is shown), please enter it in the Remark column.'],
-    ['*Paper','please enter in the Remark column the date the hard copy can be provided.'],
-    ['Once completed, please save the PDF and send it back to me'+(due?' by '+due:'')+'.'],
-    ['Thank you for your support, and please let me know if you have any questions.'],
-    ['Best regards,'+(aud?'\n'+aud:'')]];
-  var F='font-family:Calibri,sans-serif;font-size:11pt;',txt=[],html='<div style="'+F+'">',inList=false;
-  P.forEach(function(p,i){
-    var bullet=p[0].charAt(0)==='*';
-    if(bullet){
-      txt.push('- '+p[0].slice(1)+': '+p[1]);
-      if(!inList){html+='<ul style="'+F+'margin-top:0;margin-bottom:0">';inList=true;}
-      html+='<li style="'+F+'"><b>'+_esc(p[0].slice(1))+'</b> &ndash; '+_esc(p[1])+'</li>';
-      return;
-    }
-    if(inList){html+='</ul>';inList=false;}
-    if(i){html+='<p style="'+F+'margin:0">&nbsp;</p>';txt.push('');}   /* an empty line between paragraphs, as Outlook does */
-    txt.push(p[0].replace(/\n/g,'\r\n'));
-    html+='<p style="'+F+'margin:0">'+_esc(p[0]).replace(/\n/g,'<br>')+'</p>';
-  });
-  html+='</div>';
-  return {text:txt.join('\r\n'),html:html};
+  var L=['Dear Finance Team,','',
+    'In preparation for the CPA peer audit'+(ad?' on '+ad:'')+', please find attached the list of documents we will need to review ('+o.n+' items).','',
+    'For each item, please select in the attached PDF how it will be provided and complete the Remark column as follows:',
+    '- File: please name each file starting with its number in the list (e.g. "4_AP Aging Report") and send the files by email or via a shared folder as soon as they are ready.',
+    '- DocMX: if the document name in DocMX differs from the one shown in the list (or none is shown), please enter it in the Remark column.',
+    '- Paper: please enter in the Remark column the date the hard copy can be provided.','',
+    'Once completed, please save the PDF and send it back to me'+(due?' by '+due:'')+'.','',
+    'Thank you for your support, and please let me know if you have any questions.','',
+    'Best regards,'];
+  if(aud)L.push(aud);
+  return L.join('\r\n');
 }
-function _rqMailto(o,withBody){
+function _rqMailto(o){
   var to=String(o.to||'').split(/[;,\s]+/).filter(function(a){return /^[^\s@<>"?&]+@[^\s@<>"?&]+\.[^\s@<>"?&]+$/.test(a);});
   return 'mailto:'+to.map(encodeURIComponent).join(',').replace(/%40/g,'@')
     +'?subject='+encodeURIComponent('CPA Pre-Audit Document Request - '+(currentHotel||''))
-    +(withBody?'&body='+encodeURIComponent(_rqBody(o).text):'');
+    +'&body='+encodeURIComponent(_rqBody(o));
 }
-function _rqCanClip(){return !!(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem);}
-function _rqClip(o){
-  var b=_rqBody(o);
-  return navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([b.html],{type:'text/html'}),'text/plain':new Blob([b.text],{type:'text/plain'})})]);
-}
-/* step window shown before Outlook opens (Outlook covers the browser afterwards, so the steps are read first) */
 var _rqMailOpt=null;
 function _rqMailStep(o){
   _rqMailOpt=o;
@@ -5514,33 +5589,18 @@ function _rqMailStep(o){
   if(!w){w=document.createElement('div');w.id='rq-step';
     w.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10010;align-items:center;justify-content:center;padding:20px';
     document.body.appendChild(w);}
-  var clip=_rqCanClip(),li=function(t){return '<li style="margin:4px 0">'+_esc(t)+'</li>';};
-  w.innerHTML='<div style="background:#fff;border-radius:14px;padding:22px 24px;max-width:500px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.3);color:#1B2A41">'
+  w.innerHTML='<div style="background:#fff;border-radius:14px;padding:22px 24px;max-width:460px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.3);color:#1B2A41">'
     +'<div style="font-size:16px;font-weight:800;margin-bottom:10px">'+_esc(_ui('rqStepT'))+'</div>'
-    +'<ol style="font-size:13px;line-height:1.55;padding-left:20px;margin:0 0 10px">'
-    +li(_ui(clip?'rqStep1':'rqStep1b'))+(clip?li(_ui('rqStep2')):'')+li(_ui('rqStep3'))+'</ol>'
-    +'<div style="font-size:12px;color:#6c757d;margin-bottom:12px">'+_esc(_ui('rqStepNote'))+'</div>'
-    +'<div id="rq-step-msg" style="font-size:12.5px;color:#2f6f73;min-height:1em;margin-bottom:10px"></div>'
+    +'<div style="font-size:13px;line-height:1.55;margin-bottom:16px">'+_esc(_ui('rqStep1'))+'</div>'
     +'<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">'
     +'<button type="button" style="'+_RQ_BTN+'border:1px solid #dee2e6;background:#f8f9fa;color:#495057" onclick="document.getElementById(\'rq-step\').style.display=\'none\'">'+_esc(_ui('rqClose'))+'</button>'
-    +(clip?'<button type="button" id="rq-reclip" style="'+_RQ_BTN+'border:1px solid #1B2A41;background:#fff;color:#1B2A41;display:none" onclick="_rqReclip()">'+_esc(_ui('rqReclip'))+'</button>':'')
     +'<button type="button" id="rq-go" style="'+_RQ_BTN+'border:none;background:#1B2A41;color:#fff" onclick="_rqOpenMail()">'+_esc(_ui('rqGo'))+'</button></div></div>';
   w.style.display='flex';
 }
 function _rqOpenMail(){
   var o=_rqMailOpt;if(!o)return;
-  var clip=_rqCanClip(),m=document.getElementById('rq-step-msg');
-  if(clip){
-    _rqClip(o).then(function(){m.style.color='#2f6f73';m.textContent=_ui('rqClipOk');})
-      .catch(function(){m.style.color='#9C4B3E';m.textContent=_ui('rqClipErr');});
-  }
-  _rqGo(_rqMailto(o,!clip));   /* right away, within the click */
-  var r=document.getElementById('rq-reclip');if(r)r.style.display='';
-}
-function _rqReclip(){
-  var m=document.getElementById('rq-step-msg');
-  _rqClip(_rqMailOpt).then(function(){m.style.color='#2f6f73';m.textContent=_ui('rqClipOk');})
-    .catch(function(){m.style.color='#9C4B3E';m.textContent=_ui('rqClipErr');});
+  document.getElementById('rq-step').style.display='none';
+  _rqGo(_rqMailto(o));
 }
 /* opens the mail app; the leave-page warning is skipped for this click (it is not leaving the page) */
 function _rqGo(url){
