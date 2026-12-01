@@ -617,7 +617,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v25';
+var APP_VERSION='2027.v26';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -1606,7 +1606,7 @@ function updPrg(){
     +'<div class="prg-s"><span class="pdot" style="background:#9C4B3E"></span>No: '+nc+'</div>'
     +'<div class="prg-s"><span class="pdot" style="background:#8B93A0"></span>N/A: '+ac+'</div>'
     +'<div class="prg-s"><span class="pdot" style="background:#dee2e6"></span>Pending: '+(total-done)+'</div>'
-    +'<div class="prg-s" id="prg-score" style="margin-left:48px;font-size:12px;font-weight:700;color:#1B2A41">CPA Total Score&nbsp;<span style="font-size:14px;color:'+(yc+nc?'#3C6E58':'#8B93A0')+'">'+(yc+nc?(yc/(yc+nc)*100).toFixed(2)+'%':'—')+'</span></div>';
+    +'<div class="prg-s" id="prg-score" style="margin-left:48px;font-size:12px;font-weight:700;color:#1B2A41">CPA Total Score&nbsp;<span style="font-size:14px;color:'+(done&&total>ac?'#3C6E58':'#8B93A0')+'">'+(done&&total>ac?(yc/(total-ac)*100).toFixed(2)+'%':'—')+'</span></div>';
   // BS Guide separate progress
   if(typeof bsData!=='undefined'){
     var bsTotal=bsData.length;
@@ -3103,9 +3103,9 @@ function buildDash(){
   var hc=getAuditData().filter(function(i){return results[i.id]==='hold';}).length;
   var done=yc+nc+ac+hc;
   var pend=total-done;
-  var applicable=yc+nc;
+  var applicable=total-ac;   /* 2027.v26: score = Yes / (all items - N/A); pending and Hold count against it until answered */
   var compPct=total?Math.round(done/total*100):0;
-  var yesPct=applicable>0?(yc/applicable*100).toFixed(2):'—';
+  var yesPct=applicable>0&&(yc+nc+hc)>0?(yc/applicable*100).toFixed(2):'—';
 
   // ── Risk breakdown ──
   var legend='<div class="sb-legend">'
@@ -3113,7 +3113,7 @@ function buildDash(){
     +'<span><span class="sb-ldot" style="background:#8B93A0"></span>N/A</span>'
     +'<span><span class="sb-ldot" style="background:#3C6E58"></span>Yes</span>'
     +'</div>';
-  /* score cards: the bar is Yes vs No of the answered items, the same base as the % */
+  /* score cards: the bar is drawn on the score's base (all items - N/A): No, Yes, then the not-yet-scored rest empty */
   var scoreLegend='<div class="sb-legend"><span><span class="sb-ldot" style="background:#9C4B3E"></span>No</span><span><span class="sb-ldot" style="background:#3C6E58"></span>Yes</span></div>';
   var riskRowsHtml='';
   ['Key','HR'].forEach(function(r){
@@ -3125,14 +3125,15 @@ function buildDash(){
     var rt=ri.length;
     var rh=ri.filter(function(i){return results[i.id]==='hold';}).length;
     var rd=ry+rn+ra+rh;
-    var rappl=ry+rn;
-    var ryp=rappl>0?(ry/rappl*100).toFixed(2):'—';
+    var rappl=rt-ra;
+    var ryp=rappl>0&&rd>0?(ry/rappl*100).toFixed(2):'—';
     riskRowsHtml+='<div class="sb-row">'
       +'<div class="sb-lbl">'+esc(r)+'<span style="font-size:10px;color:var(--mu);font-weight:400;margin-left:3px">('+rt+')</span></div>'
       +'<div class="sb-bar-wrap" style="position:relative">'
       +(rn>0?'<div class="sb-bar-n" style="flex:'+rn+'"></div>':'')
       +(ry>0?'<div class="sb-bar-y" style="flex:'+ry+'"></div>':'')
-      +(rappl>0?'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap">'+ryp+'%</span>':'')
+      +((rappl-ry-rn)>0?'<div style="flex:'+(rappl-ry-rn)+'"></div>':'')
+      +(ryp!=='—'?'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap">'+ryp+'%</span>':'')
       +'</div>'
       +'<div class="sb-score">'+ry+'/'+rappl+'</div>'
       +'</div>';
@@ -3154,8 +3155,8 @@ function buildDash(){
     var st=si.length;
     var sh=si.filter(function(i){return results[i.id]==='hold';}).length;
     var sd=sy+sn+sa+sh;
-    var sappl=sy+sn;
-    var syp=sappl>0?(sy/sappl*100).toFixed(2):'—';
+    var sappl=st-sa;
+    var syp=sappl>0&&sd>0?(sy/sappl*100).toFixed(2):'—';
     var slink='<span style="cursor:pointer;color:var(--p);text-decoration:underline;font-size:11.5px;font-weight:600" onclick="selSec(\''+s.replace(/'/g,"\\'")+'\')">'
       +esc(s)+'</span>';
     procRowsHtml+='<div class="sb-row">'
@@ -3163,7 +3164,8 @@ function buildDash(){
       +'<div class="sb-bar-wrap" style="position:relative">'
       +(sn>0?'<div class="sb-bar-n" style="flex:'+sn+'"></div>':'')
       +(sy>0?'<div class="sb-bar-y" style="flex:'+sy+'"></div>':'')
-      +(sappl>0?'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap">'+syp+'%</span>':'')
+      +((sappl-sy-sn)>0?'<div style="flex:'+(sappl-sy-sn)+'"></div>':'')
+      +(syp!=='—'?'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap">'+syp+'%</span>':'')
       +'</div>'
       +'<div class="sb-score">'+sy+'/'+sappl+'</div>'
       +'</div>';
@@ -3181,9 +3183,10 @@ function buildDash(){
   var mainBar='<div class="sb-big-bar-wrap" style="position:relative">'
     +(nc>0?'<div class="sb-bar-n" style="flex:'+nc+'"></div>':'')
     +(yc>0?'<div class="sb-bar-y" style="flex:'+yc+'"></div>':'')
-    +(applicable>0?'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;font-weight:800;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap">'+yesPct+'%</span>':'')
+    +((applicable-yc-nc)>0?'<div style="flex:'+(applicable-yc-nc)+'"></div>':'')
+    +(yesPct!=='—'?'<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;font-weight:800;color:#FFFFFF;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;white-space:nowrap">'+yesPct+'%</span>':'')
     +'</div>'
-    +'<div style="text-align:right;font-size:12px;font-weight:700;color:#1B2A41;margin-top:6px">'+yc+' / '+applicable+' <span style="color:var(--mu);font-weight:400;font-size:11px">YES / (YES + NO)</span></div>';
+    +'<div style="text-align:right;font-size:12px;font-weight:700;color:#1B2A41;margin-top:6px">'+yc+' / '+applicable+' <span style="color:var(--mu);font-weight:400;font-size:11px">YES / (ALL − N/A)</span></div>';
 
   // ── BS Guide ──
   var bsTotal=typeof bsData!=='undefined'?bsData.length:0;
@@ -3196,7 +3199,7 @@ function buildDash(){
   var bsDone=bsYc+bsNc+bsAc;
   var bsPend=bsTotal-bsDone;
   var bsComp=bsTotal>0?Math.round(bsDone/bsTotal*100):0;
-  var bsYesPct=bsDone>0?(bsYc/bsDone*100).toFixed(2):'—';
+  var bsYesPct=bsDone>0&&bsTotal>bsAc?(bsYc/(bsTotal-bsAc)*100).toFixed(2):'—';
   var bsRowsHtml='';
   if(typeof bsData!=='undefined'){
     [['ASSETS',1,21],['LIABILITIES',22,99]].forEach(function(g){
@@ -3206,17 +3209,16 @@ function buildDash(){
       var ga=gitems.filter(function(i){return bsResults[i.id]==='na';}).length;
       var gt=gitems.length;
       var gd=gy+gn+ga;
-      var gyp=gd>0?(gy/gd*100).toFixed(2):'—';
+      var gyp=gd>0&&gt>ga?(gy/(gt-ga)*100).toFixed(2):'—';
       bsRowsHtml+='<div class="sb-row">'
         +'<div class="sb-lbl"><span style="cursor:pointer;color:var(--p);text-decoration:underline;font-size:11.5px;font-weight:600" onclick="selBSGuide()">'+esc(g[0])+'</span>'
         +'<span style="font-size:10px;color:var(--mu);margin-left:4px">('+gt+')</span></div>'
         +'<div class="sb-bar-wrap">'
         +(gn>0?'<div class="sb-bar-n" style="flex:'+gn+'"></div>':'')
-        +(ga>0?'<div class="sb-bar-na" style="flex:'+ga+'"></div>':'')
         +(gy>0?'<div class="sb-bar-y" style="flex:'+gy+'"></div>':'')
-        +((gt-gd)>0?'<div style="flex:'+(gt-gd)+'"></div>':'')
+        +((gt-ga-gy-gn)>0?'<div style="flex:'+(gt-ga-gy-gn)+'"></div>':'')
         +'</div>'
-        +'<div class="sb-score">'+(gd>0?gyp+'%':'—')+'</div>'
+        +'<div class="sb-score">'+(gyp!=='—'?gyp+'%':'—')+'</div>'
         +'</div>';
     });
   }
@@ -3298,7 +3300,7 @@ function buildDash(){
     +'<div class="db-klbl" style="font-size:9px">Pending</div>'
     +'</div>'
     +'</div>'
-    +legend+bsRowsHtml
+    +scoreLegend+bsRowsHtml
     +'</div></div>'
     :'')
     +_csCardHtml()     /* this year's CSA answers: for reference */
