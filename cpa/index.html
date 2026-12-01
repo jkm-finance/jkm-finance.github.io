@@ -601,7 +601,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v19';
+var APP_VERSION='2027.v20';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -1000,6 +1000,37 @@ function _buildVisualGrid(table){
   });
   return grid;
 }
+/* 2027.v20: Enter / arrow keys move between test sheet cells, like Excel. Enter = down (Shift+Enter = up), ↑ ↓ = up / down,
+   ← → = left / right once the cursor is at the start / end of the text. Merged cells (rowspan) count as one cell. */
+document.addEventListener('keydown',function(e){
+  var inp=e.target;
+  if(!inp||!inp.classList||!inp.classList.contains('ts-inp')||e.isComposing||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey)return;
+  var k=e.key,dr=0,dc=0;
+  if(k==='Enter')dr=e.shiftKey?-1:1;
+  else if(k==='ArrowDown')dr=1;
+  else if(k==='ArrowUp')dr=-1;
+  else if(k==='ArrowRight'||k==='ArrowLeft'){
+    if(e.shiftKey)return;
+    var s0=inp.selectionStart,s1=inp.selectionEnd,len=inp.value.length;
+    if(s0==null)return;
+    var all=s0===0&&s1===len;   /* whole value selected, e.g. just moved into this cell */
+    if(k==='ArrowRight'){if(!(all||(s0===s1&&s1===len)))return;dc=1;}
+    else{if(!(all||(s0===s1&&s0===0)))return;dc=-1;}
+  }else return;
+  var table=inp.closest('table');if(!table)return;
+  var vg=_buildVisualGrid(table),r=-1,c=-1;
+  find:for(var i=0;i<vg.length;i++)for(var j=0;j<(vg[i]||[]).length;j++)if(vg[i][j]===inp){r=i;c=j;break find;}
+  if(r<0)return;
+  e.preventDefault();
+  if(dr>0)while(vg[r+1]&&vg[r+1][c]===inp)r++;
+  if(dc>0)while(vg[r][c+1]===inp)c++;
+  for(;;){
+    r+=dr;c+=dc;
+    var row=vg[r];if(!row||c<0||c>=row.length)return;
+    var t=row[c];
+    if(t&&t!==inp){t.focus();try{t.select();}catch(x){}return;}
+  }
+});
 document.addEventListener('paste',function(e){
   var inp=e.target;
   if(!inp||!inp.classList||!inp.classList.contains('ts-inp'))return;
@@ -5129,7 +5160,7 @@ window.addEventListener('beforeunload',function(e){
    read back: its choices replace the Doc-mx / File / Paper marks and its remarks are added to the Prep remarks.
    pdf-lib is loaded from a CDN only when one of these buttons is used (pinned version + SRI). */
 Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목록을 PDF로 만들어 호텔에 보낼 메일을 만듭니다',
-  rqTitle:'✉ 호텔에 자료 요청',rqSub:'준비 서류 목록을 PDF로 만들어 메일에 첨부합니다. 호텔은 PDF에서 항목마다 DocMX / File / Paper 중 하나를 고르고, 저장해서 회신합니다. (PDF와 메일 내용은 영어로 만들어집니다)',
+  rqTitle:'✉ 호텔에 자료 요청',rqSub:'준비 서류 목록을 PDF로 만들어 메일에 첨부합니다. 호텔은 서류마다 DocMX / File / Paper 중 하나를 고르고 PDF를 저장해 회신합니다. File은 목록 번호로 파일 이름을 붙여 준비되는 대로 메일이나 공유 폴더로 보내고, DocMX는 문서 이름을, Paper는 가져다 줄 날짜를 Remark에 적도록 메일과 PDF에 안내됩니다. (PDF와 메일 내용은 영어로 만들어집니다)',
   rqScope:'보낼 항목',rqPend:'아직 준비 안 된 항목만 ({n}개)',rqAll:'전체 ({n}개)',rqDue:'회신 기한 (선택)',rqTo:'받는 사람 이메일 (선택, 여러 명은 ; 로 구분)',
   rqEml:'✉ Outlook 메일 만들기',rqPdf:'⇓ PDF만 저장',rqClose:'닫기',
   rqEmlDone:'메일 파일(.eml)을 내려받았습니다. 그 파일을 열면 PDF가 첨부된 Outlook 새 메일이 열립니다. 받는 사람과 내용을 확인하고 보내기를 누르세요. 새 메일로 열리지 않으면 「⇓ PDF만 저장」으로 받아 직접 첨부하세요.',
@@ -5142,7 +5173,7 @@ Object.assign(_UI.ko,{rqBtn:'✉ 자료 요청 메일',rqTip:'준비 서류 목�
   rqApplyNote:'적용하면 Prep 탭의 Doc-mx / File / Paper 표시가 호텔이 고른 것으로 바뀌고, 호텔의 Remark는 기존 Remark 뒤에 붙습니다.',
   rqApply:'적용',rqDone:'호텔 회신을 {n}개 항목에 반영했습니다.',rqNothing:'호텔이 고르거나 적은 항목이 없습니다.'});
 Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hotel with the document list as a PDF',
-  rqTitle:'✉ Request documents from the hotel',rqSub:'The document list is made into a PDF and attached to an email. In the PDF the hotel picks DocMX / File / Paper for each document, saves it and sends it back.',
+  rqTitle:'✉ Request documents from the hotel',rqSub:'The document list is made into a PDF and attached to an email. The hotel picks DocMX / File / Paper for each document and sends the saved PDF back. The email and PDF ask the hotel to name files with their number in the list and send them by email or a shared folder as they are ready (File), and to write the document name (DocMX) or the date the paper copy can be provided (Paper) in the Remark column.',
   rqScope:'Items to send',rqPend:'Only items not yet ready ({n})',rqAll:'All items ({n})',rqDue:'Reply by (optional)',rqTo:'To (optional; separate several with ;)',
   rqEml:'✉ Create Outlook email',rqPdf:'⇓ Save PDF only',rqClose:'Close',
   rqEmlDone:'The email file (.eml) was downloaded. Open it and a new Outlook email opens with the PDF attached. Check the recipients and text, then click Send. If it does not open as a new email, use “⇓ Save PDF only” and attach the PDF yourself.',
@@ -5155,7 +5186,7 @@ Object.assign(_UI.en,{rqBtn:'✉ Request email',rqTip:'Make an email to the hote
   rqApplyNote:'Apply sets the Doc-mx / File / Paper marks in the Prep tab to the hotel’s choices and adds the hotel’s remarks after your remarks.',
   rqApply:'Apply',rqDone:'The hotel’s reply was applied to {n} items.',rqNothing:'The hotel did not choose or write anything.'});
 Object.assign(_UI.ja,{rqBtn:'✉ 資料依頼メール',rqTip:'準備書類リストを PDF にしてホテルに送るメールを作ります',
-  rqTitle:'✉ ホテルへの資料依頼',rqSub:'準備書類リストを PDF にしてメールに添付します。ホテルは PDF で書類ごとに DocMX / File / Paper のどれかを選び、保存して返信します。（PDF とメールは英語で作成されます）',
+  rqTitle:'✉ ホテルへの資料依頼',rqSub:'準備書類リストを PDF にしてメールに添付します。ホテルは書類ごとに DocMX / File / Paper のどれかを選び、PDF を保存して返信します。File はリストの番号をファイル名に付けて準備でき次第メールか共有フォルダで送り、DocMX は文書名を、Paper は持参できる日付を Remark に書くよう、メールと PDF で案内されます。（PDF とメールは英語で作成されます）',
   rqScope:'送る項目',rqPend:'まだ準備できていない項目のみ（{n} 件）',rqAll:'すべて（{n} 件）',rqDue:'返信期限（任意）',rqTo:'宛先メール（任意、複数は ; で区切る）',
   rqEml:'✉ Outlook メールを作成',rqPdf:'⇓ PDF のみ保存',rqClose:'閉じる',
   rqEmlDone:'メールファイル（.eml）をダウンロードしました。開くと PDF が添付された Outlook の新規メールが開きます。宛先と本文を確認して送信してください。新規メールとして開かない場合は「⇓ PDF のみ保存」で PDF を保存し、手動で添付してください。',
@@ -5265,9 +5296,15 @@ function _rqBuild(P,rows,o){
         var meta=[['Hotel',hotel],['Auditor',_rqTx(hi('hi-auditor'))],['Audit date',_rqDate(hi('hi-date'))],['Audit period',_rqTx(hi('hi-period'))],['Please reply by',_rqDate(o.due)]];
         meta.forEach(function(m){if(!m[1])return;txt(m[0]+':',M,y,9,bold);txt(m[1],M+86,y,9);y-=13;});
         y-=4;
-        var ins='For each document, please select how it will be provided - DocMX (available in DocMX), File (electronic copy by email or Teams) or Paper (hard copy on site) - and add a remark if helpful (e.g. when it will be ready). Then save this PDF and send it back to the auditor.';
-        _rqWrap(ins,font,8.5,X.end-M).forEach(function(l){txt(l,M,y,8.5,font,grey);y-=11.5;});
-        y-=8;
+        txt('For each document, please select how it will be provided and complete the Remark column:',M,y,8.5,font,grey);y-=12.5;
+        [['File','Name each file starting with its No. in this list (e.g. "4_AP Aging Report") and send it by email or via a shared folder as soon as it is ready.'],
+         ['DocMX','Enter the document name in DocMX in the Remark column.'],
+         ['Paper','Enter the date the hard copy can be provided in the Remark column.']].forEach(function(b){
+          txt('-',M+4,y,8.5,font,grey);txt(b[0],M+12,y,8.5,bold);
+          _rqWrap(b[1],font,8.5,X.end-M-52).forEach(function(l){txt(l,M+52,y,8.5,font,grey);y-=11.5;});
+        });
+        y-=1;txt('Then save this PDF and send it back to the auditor.',M,y,8.5,font,grey);
+        y-=16;
       }else{
         txt('CPA Pre-Audit Document Request  -  '+hotel+' (continued)',M,y-8,8.5,bold,grey);y-=20;
       }
@@ -5324,7 +5361,13 @@ function _rqEml(pdf,fname,o){
   var body='<html><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1a1a2e">'
     +'<p>Dear Finance Team,</p>'
     +'<p>In preparation for the CPA peer audit'+(ad?' on <b>'+e(ad)+'</b>':'')+', please find attached the list of documents we will need to review ('+o.n+' items).</p>'
-    +'<p>For each item, please select in the attached PDF how it will be provided &mdash; <b>DocMX</b>, <b>File</b> (electronic copy) or <b>Paper</b> (hard copy) &mdash; and add a remark where helpful. Once completed, please save the PDF and send it back to me'+(due?' by <b>'+e(due)+'</b>':'')+'.</p>'
+    +'<p>For each item, please select in the attached PDF how it will be provided and complete the Remark column as follows:</p>'
+    +'<ul>'
+    +'<li><b>File</b> &ndash; please name each file starting with its number in the list (e.g. &ldquo;4_AP Aging Report&rdquo;) and send the files by email or via a shared folder as soon as they are ready.</li>'
+    +'<li><b>DocMX</b> &ndash; please enter the document name in DocMX in the Remark column.</li>'
+    +'<li><b>Paper</b> &ndash; please enter in the Remark column the date the hard copy can be provided.</li>'
+    +'</ul>'
+    +'<p>Once completed, please save the PDF and send it back to me'+(due?' by <b>'+e(due)+'</b>':'')+'.</p>'
     +'<p>Thank you for your support, and please let me know if you have any questions.</p>'
     +'<p>Best regards,'+(aud?'<br>'+e(aud):'')+'</p></body></html>';
   var subj='CPA Pre-Audit Document Request - '+hotel;
