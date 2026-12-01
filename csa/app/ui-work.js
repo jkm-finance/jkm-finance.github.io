@@ -348,7 +348,7 @@ function listRow(ctl, set, m, onclick) {
       h('div', { class: 'lbadges' },
         h('span', { class: 'badge rk-' + m.risk, text: m.risk }),
         h('span', { class: 'badge st stb st-' + it.status, text: t('status.' + it.status) }),
-        priorOf(doc, m.id) && priorOf(doc, m.id).result === 'no' ? h('span', { class: 'badge prior p-no', title: t('prior.title', { y: doc.prior.year }), text: `${String(doc.prior.year).slice(2)} No` }) : null,
+        priorOf(doc, m.id) && priorOf(doc, m.id).result === 'no' ? h('span', { class: 'badge prior p-no', title: t('prior.title', { y: doc.prior.year }), text: t('flt.priorNo') }) : null,
         m.tower ? h('span', { class: 'badge tw' + (m.tower === 'HTL' ? ' tw-HTL' : ''), text: m.tower }) : null,
         (doc.comments[m.id] || []).length ? h('span', { class: 'badge tw', text: '💬 ' + doc.comments[m.id].length }) : null)));
 }
@@ -378,7 +378,7 @@ function detail(ctl, set, id, redraw) {
     meta.cpaLink ? h('span', { class: 'badge cpa', text: meta.cpaLink.replace(/,/g, ' · ') }) : null,
     h('span', { class: 'badge st st-' + it.status, text: t('status.' + it.status) }),
     abIdOf(doc, id) ? h('span', { class: 'badge abid', title: t('ab.idTitle'), text: 'AB ' + abIdOf(doc, id) }) : null,
-    priorOf(doc, id) ? h('span', { class: 'badge prior p-' + priorOf(doc, id).result, title: t('prior.title', { y: doc.prior.year }), text: `${doc.prior.year}: ${PRIOR_LABEL[priorOf(doc, id).result]}` }) : null,
+    priorOf(doc, id) ? h('span', { class: 'badge prior p-' + priorOf(doc, id).result, title: t('prior.title', { y: doc.prior.year }), text: `${t('prior.short')}: ${PRIOR_LABEL[priorOf(doc, id).result]}` }) : null,
     assigneeChip(ctl, id, meta, redraw)));
   const b = h('div', { class: 'cbody' });
   card.appendChild(b);
