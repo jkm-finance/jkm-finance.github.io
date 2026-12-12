@@ -486,7 +486,7 @@ body.dash-scroll #db{overflow-y:visible!important;overflow-x:hidden;min-height:0
 .prev-chip span{font-size:9px;font-weight:700;margin-left:5px;color:#0369a1}
 .ro-year #hdr .w-ctl,.ro-year #bk-btn{display:none!important}
 .bs-only #prior-btn{display:none!important}
-.ro-year #recent-step .gate-back,.ro-year .hotel-del,.ro-year #svc-step,.ro-year #hotel-step .hotel-new{display:none!important}
+.ro-year #recent-step .gate-back,.ro-year #svc-step,.ro-year #hotel-step .hotel-new{display:none!important}
 .ro-year #hdr{background:#4a5568}
 .ro-edit #ct input,.ro-edit #ct textarea,.ro-edit #db input,.ro-edit #db textarea{background:#f4f5f7!important;cursor:not-allowed}
 .ro-edit .hi-inputs input{cursor:not-allowed}
@@ -617,7 +617,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v26';
+var APP_VERSION='2027.v27';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -4126,7 +4126,11 @@ function selectRecentHotel(name,type){
   selectHotel(name);
 }
 function deleteRecentHotel(name,type){
-  if(READ_ONLY)return;
+  if(READ_ONLY){
+    /* past-year view: the × only takes the hotel off this list — its data is not touched */
+    if(!confirm('"'+name+'" 호텔을 목록에서 삭제할까요?\nDelete "'+name+'" from the list?'))return;
+    _hideHotel(name,type,true);showHotelGate();return;
+  }
   if(!confirm('"'+name+'" 호텔을 목록에서 삭제할까요?\nDelete "'+name+'" from the list?'))return;
   var key=_GK.hotels+type;
   var list=[];try{var s=localStorage.getItem(key);if(s)list=JSON.parse(s);}catch(e){}
@@ -4958,8 +4962,8 @@ function _hasContent(raw){
 }
 function _lsKeys(){var a=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k)a.push(k);}return a;}
 function _hiddenHotels(){try{return JSON.parse(localStorage.getItem(_GK.hidden)||'{}')||{};}catch(e){return {};}}
-function _hideHotel(name,type){
-  if(READ_ONLY)return;
+function _hideHotel(name,type,listOnly){
+  if(READ_ONLY&&!listOnly)return;
   var h=_hiddenHotels();h[(type||'full')+':'+_slug(name)]=1;
   try{localStorage.setItem(_GK.hidden,JSON.stringify(h));}catch(e){}
 }
@@ -4973,7 +4977,7 @@ function _discoverHotels(){
   var lists={full:[],focused:[]};
   try{
     var changed={},hid=_hiddenHotels();
-    ['full','focused'].forEach(function(t){try{var a=JSON.parse(localStorage.getItem(_GK.hotels+t)||'[]');lists[t]=Array.isArray(a)?a.filter(function(x){return typeof x==='string'&&x.trim();}):[];}catch(e){}});
+    ['full','focused'].forEach(function(t){try{var a=JSON.parse(localStorage.getItem(_GK.hotels+t)||'[]');lists[t]=Array.isArray(a)?a.filter(function(x){return typeof x==='string'&&x.trim()&&!(READ_ONLY&&hid[t+':'+_slug(x)]);}):[];}catch(e){}});
     function add(name,t){
       name=(name||'').trim();if(!name||hid[t+':'+_slug(name)])return;
       if(lists[t].some(function(h){return _slug(h)===_slug(name);}))return;
