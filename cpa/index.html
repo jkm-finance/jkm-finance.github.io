@@ -617,7 +617,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v27';
+var APP_VERSION='2027.v28';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -1512,7 +1512,9 @@ const PDF_MAP={
   'SOP-OPSFIN-260':'SOP-OPSFIN-260_APAC Hilton Honors F&B Offer – Discounts and Points Allocation_Jan 2022.pdf'
 };
 
-const PDF_FOLDER='Pollicies%20%26%20Procedures%20(GPIs)/1.%20Hilton%20Policy%20and%20Procedure/';
+// Policy PDFs are not in this repository: they live on their own email-protected Cloudflare Pages site (direct upload).
+const POLICY_SITE='https://jkm-policy.pages.dev/';
+const PDF_FOLDER=POLICY_SITE+'Pollicies%20%26%20Procedures%20(GPIs)/1.%20Hilton%20Policy%20and%20Procedure/';
 
 function getPdfUrl(pol){
   var code=pol.trim().split(/[\s\t]+/)[0];
@@ -3515,7 +3517,7 @@ function buildBSRP(){
     });
   }
   var pdfPage=item.num<=21?item.num+3:item.num+4;
-  var bsPdfUrl='Balance%20Sheet%20Reconciliations%20Guide%20APAC.pdf#page='+pdfPage;
+  var bsPdfUrl=POLICY_SITE+'Balance%20Sheet%20Reconciliations%20Guide%20APAC.pdf#page='+pdfPage;
 
   // Docs list
   var bsEN=bsDataEN[item.id]||{};

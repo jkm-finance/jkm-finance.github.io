@@ -1,8 +1,8 @@
-// Policy reference -> PDF on the CPA site (jkm-finance.github.io/cpa/, the same documents the CPA dashboard opens; not copied into csa/).
+// Policy reference -> PDF on the policy site (jkm-policy.pages.dev, the same documents the CPA dashboard opens; not in this repository).
 // Data from tools/sync_policies.py.
 import POLICIES from '../data/policies.js';
 import { h } from './dom.js';
-import { ON_CF, GH_CPA, CF_CPA } from './host.js';
+import { POLICY_SITE } from './host.js';
 
 export function policyCode(policy) {
   const p = (policy || '').trim();
@@ -12,8 +12,7 @@ export function policyCode(policy) {
 
 export function policyUrl(policy) {
   const f = POLICIES[policyCode(policy)];
-  if (!f || !/^https:\/\/jkm-finance\.github\.io\/cpa\//.test(f)) return null;
-  return ON_CF ? CF_CPA + f.slice(GH_CPA.length) : f;   // the email-protected CSA links to the email-protected CPA copy
+  return f && f.startsWith(POLICY_SITE) ? f : null;
 }
 
 // A link that opens the PDF in a new tab, or plain text when the reference is not a document.

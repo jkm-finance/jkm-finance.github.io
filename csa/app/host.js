@@ -7,6 +7,5 @@ export const NEW_BASE = 'https://jkm-csa.pages.dev/';
 // v0.5.2: Area / Regional consolidation is switched off for now (each hotel keeps its data locally). true turns it back on.
 export const REGION_ON = false;
 export const OLD_ORIGIN = 'https://jkm-finance.github.io';
-// Policy PDFs live with the CPA dashboard; each address links to the CPA copy on the same kind of address.
-export const GH_CPA = 'https://jkm-finance.github.io/cpa/';
-export const CF_CPA = 'https://jkm-cpa.pages.dev/';
+// Policy PDFs live on their own email-protected site (Cloudflare Pages, direct upload), shared with the CPA dashboard.
+export const POLICY_SITE = 'https://jkm-policy.pages.dev/';
