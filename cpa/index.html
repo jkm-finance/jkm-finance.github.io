@@ -622,7 +622,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v29';
+var APP_VERSION='2027.v30';
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
@@ -5079,7 +5079,7 @@ function _fsCarryOver(){
 function _fsInit(){
   if(READ_ONLY){_fsState='off';return;}
   if(!_fsSupported()){_fsState='unsupported';_bkBtn();return;}
-  _kvGet('fsDir').then(function(h){return h||_fsCarryOver();}).then(function(h){
+  _kvGet('fsDir').then(function(h){return h===false?null:(h||_fsCarryOver());}).then(function(h){
     if(!h){_fsState='off';_bkBtn();return;}
     _fsDir=h;
     return h.queryPermission({mode:'readwrite'}).then(function(p){
@@ -5096,6 +5096,29 @@ function _fsConnect(){
     _fsState='ok';_fsSig={};_bkBtn();_fsBackup(true);_renderBackupModal();
   }).catch(function(e){if(e&&e.name!=='AbortError')alert((e&&e.message)||e);});
 }
+/* 2027.v30: forget the folder (files already in it stay); the browser copy and restore points keep working */
+function _fsDisconnect(){
+  if(!confirm(_bkT().offQ))return;
+  _fsRun++;_fsBusy=false;_fsAgain=false;
+  _fsDir=null;_fsState='off';_fsLastT=0;_fsErr='';_fsSig={};_fsFiles=null;
+  _kvSet('fsDir',false).then(function(){_bkBtn();_renderBackupModal();});
+}
+/* 2027.v30: this hotel's backup files in the chosen folder, newest first (names only) */
+var _fsFiles=null;
+function _fsListFiles(){
+  if(_fsState!=='ok'||!_fsDir||!currentHotel||typeof _fsDir.entries!=='function')return Promise.resolve(null);
+  var base='CPA_'+VIEW_YEAR+'_'+_fileTag()+'_'+(currentServiceType==='focused'?'Focus':'Full')+'_';
+  return (async function(){
+    var out=[];
+    for await (var [name,h] of _fsDir.entries()){
+      if(h.kind!=='file'||name.indexOf(base)!==0)continue;
+      try{var f=await h.getFile();out.push({name:name,t:f.lastModified});}catch(e){}
+    }
+    out.sort(function(a,b){return b.t-a.t;});
+    return out;
+  })().catch(function(){return null;});
+}
+function _fsCurrentFile(){return 'CPA_'+VIEW_YEAR+'_'+_fileTag()+'_'+(currentServiceType==='focused'?'Focus':'Full')+'_LATEST.json';}
 function _fsReconnect(){
   if(!_fsDir){_fsConnect();return;}
   _fsDir.requestPermission({mode:'readwrite'}).then(function(p){
@@ -5182,7 +5205,7 @@ var _bkTxt={
   ko:{title:'🛟 백업 / 복원',fileH:'자동 파일 백업',
     fileDesc:'선택한 폴더에 <b>…_LATEST.json</b>(항상 최신)과 날짜별 파일이 내용이 바뀔 때마다 자동 저장됩니다(날짜별 파일과 복원 지점은 최근 30일치만 보관).복원은 상단 Import로 그 파일을 불러오면 됩니다. OneDrive 폴더를 고르면 브라우저 데이터가 지워져도 안전합니다.',
     stOk:'켜짐',stOff:'설정 안 됨',stRe:'다시 연결 필요 (브라우저를 새로 열면 한 번 눌러 주세요)',stUns:'이 브라우저는 지원하지 않습니다 (Edge 또는 Chrome 사용)',
-    folder:'폴더',last:'마지막 저장',pick:'폴더 선택',change:'폴더 변경',reconnect:'다시 연결',now:'지금 저장',
+    whereH:'지금 저장되는 곳',whereBrowser:'이 브라우저 안 (아래 복원 지점). 폴더를 고르면 파일로도 함께 저장됩니다.',whereFolder:'선택한 폴더',fileNow:'파일',filesH:'이 폴더의 백업 파일 (현재 호텔)',filesNone:'아직 이 호텔의 파일이 없습니다. 내용이 바뀌거나 지금 저장을 누르면 생깁니다.',pickNote:'폴더 선택 창에는 폴더만 보이고 파일은 보이지 않는 것이 정상입니다. 파일은 파일 탐색기에서 그 폴더를 열면 보입니다. 브라우저는 보안상 폴더 이름만 알 수 있고 전체 경로는 알 수 없습니다.',off:'폴더 연결 끊기',offQ:'폴더 자동 백업을 끌까요? 이미 저장된 파일은 그대로 남고, 이 브라우저 안 저장과 복원 지점은 계속됩니다.',folder:'폴더',last:'마지막 저장',pick:'폴더 선택',change:'폴더 변경',reconnect:'다시 연결',now:'지금 저장',
     snapH:'복원 지점 (이 브라우저, 현재 호텔)',snapNone:'아직 복원 지점이 없습니다.',restore:'복원',close:'닫기',
     restoreQ:'이 시점으로 되돌릴까요? 현재 상태도 복원 지점으로 먼저 저장됩니다.',restored:'복원 완료',
     unsupported:'이 브라우저는 폴더 자동 저장을 지원하지 않습니다. Edge 또는 Chrome에서 열어 주세요.',
@@ -5191,7 +5214,7 @@ var _bkTxt={
   en:{title:'🛟 Backup / Restore',fileH:'Auto file backup',
     fileDesc:'<b>…_LATEST.json</b> (always newest) and a dated file are written to the chosen folder whenever data changes (dated files and restore points are kept for the last 30 days).To restore, load that file with Import. Choosing a OneDrive folder keeps it safe even if browser data is cleared.',
     stOk:'On',stOff:'Not set up',stRe:'Reconnect needed (click once after reopening the browser)',stUns:'Not supported in this browser (use Edge or Chrome)',
-    folder:'Folder',last:'Last saved',pick:'Choose folder',change:'Change folder',reconnect:'Reconnect',now:'Save now',
+    whereH:'Where your work is saved now',whereBrowser:'In this browser only (restore points below). Choose a folder to also save it as a file.',whereFolder:'Chosen folder',fileNow:'File',filesH:'Backup files in this folder (current hotel)',filesNone:'No files for this hotel yet. One is written when something changes or when you click Save now.',pickNote:'The folder picker shows folders only, not files. That is normal. To see the files, open the folder in File Explorer. For security, the browser knows only the folder name, not its full path.',off:'Disconnect folder',offQ:'Turn off folder backup? Files already saved stay in the folder, and saving in this browser and restore points continue.',folder:'Folder',last:'Last saved',pick:'Choose folder',change:'Change folder',reconnect:'Reconnect',now:'Save now',
     snapH:'Restore points (this browser, current hotel)',snapNone:'No restore points yet.',restore:'Restore',close:'Close',
     restoreQ:'Restore to this point? The current state is saved as a restore point first.',restored:'Restored',
     unsupported:'This browser cannot auto-save to a folder. Please open the dashboard in Edge or Chrome.',
@@ -5200,7 +5223,7 @@ var _bkTxt={
   ja:{title:'🛟 バックアップ / 復元',fileH:'自動ファイルバックアップ',
     fileDesc:'選択したフォルダに <b>…_LATEST.json</b>（常に最新）と日付別ファイルが変更のたびに自動保存されます（日付別ファイルと復元ポイントは直近30日分のみ保管）。復元は上部の Import でそのファイルを読み込みます。OneDrive フォルダを選ぶとブラウザのデータが消えても安全です。',
     stOk:'オン',stOff:'未設定',stRe:'再接続が必要（ブラウザを開き直したら一度クリック）',stUns:'このブラウザは非対応（Edge または Chrome を使用）',
-    folder:'フォルダ',last:'最終保存',pick:'フォルダを選択',change:'フォルダを変更',reconnect:'再接続',now:'今すぐ保存',
+    whereH:'現在の保存先',whereBrowser:'このブラウザ内のみ（下の復元ポイント）。フォルダを選ぶとファイルとしても保存されます。',whereFolder:'選択したフォルダ',fileNow:'ファイル',filesH:'このフォルダのバックアップファイル（現在のホテル）',filesNone:'このホテルのファイルはまだありません。内容が変わるか「今すぐ保存」を押すと作成されます。',pickNote:'フォルダ選択画面にはフォルダだけが表示され、ファイルは表示されません（正常です）。ファイルはエクスプローラーでそのフォルダを開くと確認できます。ブラウザはセキュリティ上フォルダ名しか分からず、フルパスは分かりません。',off:'フォルダの接続を解除',offQ:'フォルダへの自動バックアップをオフにしますか？保存済みのファイルはそのまま残り、ブラウザ内の保存と復元ポイントは続きます。',folder:'フォルダ',last:'最終保存',pick:'フォルダを選択',change:'フォルダを変更',reconnect:'再接続',now:'今すぐ保存',
     snapH:'復元ポイント（このブラウザ・現在のホテル）',snapNone:'復元ポイントはまだありません。',restore:'復元',close:'閉じる',
     restoreQ:'この時点に戻しますか？現在の状態も先に復元ポイントとして保存されます。',restored:'復元しました',
     unsupported:'このブラウザはフォルダへの自動保存に対応していません。Edge または Chrome で開いてください。',
@@ -5238,18 +5261,34 @@ function _renderBackupModal(){
   if(_fsState==='reconnect')fileBtns+='<button style="'+btn+'background:#e0a030;color:#1B2A41;border-color:#e0a030" onclick="_fsReconnect()">'+t.reconnect+'</button> ';
   if(_fsState==='ok')fileBtns+='<button style="'+btn+'background:#1B2A41;color:#fff" onclick="_fsBackup(true)">'+t.now+'</button> ';
   if(_fsState!=='unsupported')fileBtns+='<button style="'+btn+'background:#fff;color:#1B2A41" onclick="_fsConnect()">'+(_fsDir?t.change:t.pick)+'</button>';
+  if(_fsDir)fileBtns+=' <button style="'+btn+'background:#fff;color:#c0392b;border-color:#c0392b" onclick="_fsDisconnect()">'+t.off+'</button>';
+  var box='background:#F4F6F9;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.55;margin:8px 0';
+  var where='<div style="'+box+'"><div style="font-weight:700;margin-bottom:2px">'+t.whereH+'</div>'
+    +(_fsState==='ok'&&_fsDir
+      ?'📁 '+t.whereFolder+': <b>'+_esc(_fsDir.name)+'</b><br>📄 '+t.fileNow+': <b>'+_esc(_fsCurrentFile())+'</b>'+(_fsLastT?' · '+t.last+' '+_hhmm(_fsLastT):'')
+       +'<div id="bk-files" style="margin-top:6px;color:#8B93A0">…</div>'
+      :(_fsDir?'📁 '+t.whereFolder+': <b>'+_esc(_fsDir.name)+'</b> — ':'')+'🖥 '+t.whereBrowser)
+    +'</div>';
   m.innerHTML='<div style="background:#fff;border-radius:14px;padding:24px;max-width:560px;width:100%;max-height:86vh;overflow:auto;box-shadow:0 8px 32px rgba(0,0,0,.25);color:#1B2A41">'
     +'<div style="font-size:16px;font-weight:800;margin-bottom:14px">'+t.title+(currentHotel?' <span style="font-size:12px;font-weight:600;color:#8B93A0">· '+_esc(currentHotel)+'</span>':'')+'</div>'
     +'<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#495057;margin-bottom:6px">'+t.fileH+'</div>'
     +'<div style="font-size:12px;color:#495057;line-height:1.5;margin-bottom:8px">'+t.fileDesc+'</div>'
     +'<div style="font-size:12px;margin-bottom:4px"><b style="color:'+stCol+'">● '+st+'</b></div>'
-    +(_fsDir?'<div style="font-size:12px;color:#495057;margin-bottom:4px">'+t.folder+': <b>'+_esc(_fsDir.name)+'</b>'+(_fsLastT?' · '+t.last+' '+_hhmm(_fsLastT):'')+'</div>':'')
+    +where
     +(_fsErr?'<div style="font-size:11px;color:#c0392b;margin-bottom:4px">'+_esc(_fsErr)+'</div>':'')
-    +'<div style="margin:10px 0 18px">'+fileBtns+'</div>'
+    +'<div style="margin:10px 0 6px">'+fileBtns+'</div>'
+    +(_fsState!=='unsupported'?'<div style="font-size:11px;color:#8B93A0;line-height:1.5;margin-bottom:18px">'+t.pickNote+'</div>':'<div style="margin-bottom:18px"></div>')
     +'<div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#495057;margin-bottom:6px">'+t.snapH+'</div>'
     +'<div id="bk-snaps" style="font-size:12px;color:#8B93A0">…</div>'
     +'<div style="text-align:right;margin-top:16px"><button style="'+btn+'background:#fff;color:#1B2A41" onclick="document.getElementById(\'bk-modal\').style.display=\'none\'">'+t.close+'</button></div>'
     +'</div>';
+  _fsListFiles().then(function(list){
+    var el=document.getElementById('bk-files');if(!el||!list)return;
+    if(!list.length){el.textContent=t.filesNone;return;}
+    el.innerHTML='<div style="font-weight:700;color:#495057">'+t.filesH+'</div>'+list.slice(0,6).map(function(f){
+      return '<div style="color:#1B2A41">· '+_esc(f.name)+' <span style="color:#8B93A0">('+_esc(new Date(f.t).toLocaleString())+')</span></div>';}).join('')
+      +(list.length>6?'<div>… +'+(list.length-6)+'</div>':'');
+  });
   if(!currentHotel){document.getElementById('bk-snaps').textContent=t.snapNone;return;}
   _listSnaps().then(function(rows){
     var el=document.getElementById('bk-snaps');if(!el)return;
