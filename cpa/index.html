@@ -34,9 +34,13 @@ function _cpaDataSig(){   /* signature of the CPA data saved in this browser at 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CPA 2027 Peer Audit Dashboard</title>
+<script>
+try{if(/(^|\.)jkm-cpa\.pages\.dev$/i.test(location.hostname)||sessionStorage.getItem('cpa_auth')==='1')document.documentElement.classList.add('no-pw');}catch(e){}
+</script>
 <style>
 :root{--color-yes:#3C6E58;--color-no:#9C4B3E;--color-hold:#B8862E;--color-navy:#1B2A41;--color-neutral:#8B93A0;--p:#1B2A41;--g:#c8a96e;--gl:#e8d4a0;--bg:#f0f2f5;--tx:#1a1a2e;--mu:#8B93A0;--bd:#dee2e6;--kc:#9C4B3E;--hc:#fd7e14;--yc:#3C6E58;--nc:#9C4B3E;--ac:#8B93A0;--sh:0 2px 8px rgba(0,0,0,.08)}
 #pw-gate{position:fixed;inset:0;background:var(--p);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+html.no-pw #pw-gate{display:none}   /* 2027.v39: no password screen flash at the email-protected address or once signed in */
 .pw-box{background:#fff;border-radius:14px;padding:36px 32px;text-align:center;width:320px;max-width:100%}
 .pw-logo{font-size:18px;font-weight:800;color:var(--p);margin-bottom:3px}
 .pw-sub{font-size:11px;color:var(--mu);margin-bottom:24px}
@@ -620,7 +624,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
 // and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v38';
+var APP_VERSION='2027.v39';
 var SHOW_LAST_YEAR=false;   /* 2027.v33: "View last year's results" link on the start screen hidden (user request); set true to show it again — ?year=2026 still opens */
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
