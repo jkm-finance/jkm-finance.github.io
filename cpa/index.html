@@ -34,21 +34,13 @@ function _cpaDataSig(){   /* signature of the CPA data saved in this browser at 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CPA 2027 Peer Audit Dashboard</title>
-<script>
-try{if(/(^|\.)jkm-cpa\.pages\.dev$/i.test(location.hostname)||sessionStorage.getItem('cpa_auth')==='1')document.documentElement.classList.add('no-pw');}catch(e){}
-</script>
 <style>
 :root{--color-yes:#3C6E58;--color-no:#9C4B3E;--color-hold:#B8862E;--color-navy:#1B2A41;--color-neutral:#8B93A0;--p:#1B2A41;--g:#c8a96e;--gl:#e8d4a0;--bg:#f0f2f5;--tx:#1a1a2e;--mu:#8B93A0;--bd:#dee2e6;--kc:#9C4B3E;--hc:#fd7e14;--yc:#3C6E58;--nc:#9C4B3E;--ac:#8B93A0;--sh:0 2px 8px rgba(0,0,0,.08)}
-#pw-gate{position:fixed;inset:0;background:var(--p);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
-html.no-pw #pw-gate{display:none}   /* 2027.v39: no password screen flash at the email-protected address or once signed in */
 .pw-box{background:#fff;border-radius:14px;padding:36px 32px;text-align:center;width:320px;max-width:100%}
 .pw-logo{font-size:18px;font-weight:800;color:var(--p);margin-bottom:3px}
 .pw-sub{font-size:11px;color:var(--mu);margin-bottom:24px}
-#pw-input{width:100%;padding:10px 14px;border:2px solid var(--bd);border-radius:8px;font-size:16px;margin-bottom:10px;font-family:inherit;outline:none;text-align:center;letter-spacing:2px}
-#pw-input:focus{border-color:var(--p)}
 .pw-btn{width:100%;padding:10px;font-size:13px;font-weight:700;background:var(--p);color:#fff;border:none;border-radius:8px;cursor:pointer}
 .pw-btn:hover{opacity:.88}
-#pw-err{color:#9C4B3E;font-size:12px;margin-top:8px;min-height:16px}
 #hotel-gate{position:fixed;inset:0;background:var(--p);display:none;align-items:center;justify-content:center;z-index:9998;padding:20px}
 .hotel-box{width:440px;max-width:100%}
 .hotel-list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;justify-content:center;min-height:32px}
@@ -526,15 +518,6 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 </script>
 </head>
 <body>
-<div id="pw-gate">
-  <div class="pw-box">
-    <div class="pw-logo">CPA 2027 Peer Audit</div>
-    <div class="pw-sub">Hilton Internal Audit Checklist</div>
-    <input type="password" id="pw-input" placeholder="Password" onkeydown="if(event.key==='Enter')checkPw()" autocomplete="current-password">
-    <button class="pw-btn" onclick="checkPw()">Enter</button>
-    <div id="pw-err"></div>
-  </div>
-</div>
 <div id="hotel-gate">
   <div class="pw-box hotel-box">
     <div class="pw-logo">CPA 2027 Peer Audit</div>
@@ -623,13 +606,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 <script>
 // ===== YEAR / VERSION (2027.v1) =====
 // 2027 data lives in its own keys (cpa2027*) and IndexedDB (cpa2027_safety); 2026 data is never written again
-// and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in, so it has no password screen.
-var APP_VERSION='2027.v39';
+// and opens read-only with ?year=2026. jkm-cpa.pages.dev is protected by email sign-in; the old password screen was removed in 2027.v40.
+var APP_VERSION='2027.v40';
 var SHOW_LAST_YEAR=false;   /* 2027.v33: "View last year's results" link on the start screen hidden (user request); set true to show it again — ?year=2026 still opens */
 var CPA_YEAR=2027;
 var VIEW_YEAR=/(?:^|[?&])year=2026(?:&|$)/.test(location.search)?2026:CPA_YEAR;
 var READ_ONLY=VIEW_YEAR!==CPA_YEAR;
-var NO_PW=/(^|\.)jkm-cpa\.pages\.dev$/i.test(location.hostname);
 /* 2027.v15: consolidation (APAC) is switched off for now — each hotel keeps its data locally. true turns it back on. */
 var AGG_ON=false;
 /* 2027.v18: last year's results (📅 Last Year upload, this PC's previous-year records, the hotel list from last year)
@@ -4275,23 +4257,8 @@ function resetZoom(){
   vp.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1');
   setTimeout(function(){vp.setAttribute('content','width=device-width,initial-scale=1.0');},300);
 }
-function checkPw(){
-  var v=document.getElementById('pw-input').value;
-  if(v==='apac'&&AGG_ON&&typeof openAgg==='function'){document.getElementById('pw-input').blur();resetZoom();_ssSet('cpa_auth','agg');openAgg();return;}
-  if(v==='jkm'){
-    document.getElementById('pw-input').blur();
-    resetZoom();
-    _ssSet('cpa_auth','1');
-    _enterAfterAuth();
-  }else{
-    document.getElementById('pw-err').textContent='Incorrect password.';
-    document.getElementById('pw-input').value='';
-    document.getElementById('pw-input').focus();
-  }
-}
 /* after sign-in: reopen the last hotel of this year, otherwise show the hotel list */
 function _enterAfterAuth(){
-  document.getElementById('pw-gate').style.display='none';
   var lastHotel=localStorage.getItem(_GK.lastHotel)||'';
   var lastSvc=localStorage.getItem(_GK.lastSvc)==='focused'?'focused':'full';
   if(lastHotel){
@@ -5379,10 +5346,9 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){}
 _fsInit();
 // INIT
-if(NO_PW&&(sessionStorage.getItem('cpa_auth')!=='agg'||!AGG_ON))_ssSet('cpa_auth','1');   /* email sign-in already checked */
+if(sessionStorage.getItem('cpa_auth')!=='agg'||!AGG_ON)_ssSet('cpa_auth','1');   /* 2027.v40: no password screen; sign-in is the email code at jkm-cpa.pages.dev */
 _applyYearUI();
 if(sessionStorage.getItem('cpa_auth')==='1'){
-  document.getElementById('pw-gate').style.display='none';
   ['ko','en','ja'].forEach(function(x){var b=document.getElementById('lang-'+x);if(b)b.classList.toggle('lang-act',x===lang);});
   var _sh=sessionStorage.getItem(_sk('hotel'));
   if(_sh){
@@ -6312,7 +6278,6 @@ function exportExcel(){
 window.openAgg=function(){
   if(!AGG_ON)return;
   window._cpaAgg=true;
-  var pg=document.getElementById('pw-gate');if(pg)pg.style.display='none';
   var hg=document.getElementById('hotel-gate');if(hg)hg.style.display='none';
   document.getElementById('agg').classList.add('open');
   document.documentElement.lang=L();
